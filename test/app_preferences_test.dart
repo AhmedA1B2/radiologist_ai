@@ -8,8 +8,7 @@ void main() {
     await AppPreferences.reset();
   });
 
-  test('all preferences persist and are restored by load()', () async {
-    AppPreferences.languageCode = 'en';
+  test('all preferences including language persist and load()', () async {
     AppPreferences.languageCode = 'en';
     AppPreferences.includeXrayImageInPdf = false;
     AppPreferences.includeGradCamInPdf = true;
@@ -33,7 +32,7 @@ void main() {
     expect(AppPreferences.confirmBeforeDelete, isFalse);
   });
 
-  test('reset persists the documented defaults', () async {
+  test('reset restores Arabic and all documented defaults', () async {
     AppPreferences.languageCode = 'en';
     AppPreferences.includeXrayImageInPdf = false;
     AppPreferences.includeGradCamInPdf = true;
@@ -42,6 +41,7 @@ void main() {
 
     await AppPreferences.reset();
 
+    AppPreferences.languageCode = 'en';
     AppPreferences.includeXrayImageInPdf = false;
     AppPreferences.includeGradCamInPdf = true;
     AppPreferences.showModelScores = false;
