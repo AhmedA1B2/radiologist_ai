@@ -562,7 +562,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
       // اختيار مكان حفظ الملف
       String? outputPath = await FilePicker.saveFile(
-        dialogTitle: 'Save Diagnostic Report',
+        dialogTitle: AppStrings.t('save_pdf'),
         fileName: 'diagnostic_report.pdf',
         type: FileType.custom,
         allowedExtensions: ['pdf'],
