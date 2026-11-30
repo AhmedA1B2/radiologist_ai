@@ -4,6 +4,7 @@ import 'package:radiologist_ai/api/links.dart';
 import 'package:radiologist_ai/body_of_main_view/sidebar.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
 import 'package:radiologist_ai/core/app_preferences.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 import 'package:radiologist_ai/main.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -83,7 +84,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تعذر تحميل السجلات: $error')),
+        SnackBar(content: Text(AppStrings.t('records_load_failed', params: {'error': error}))),
       );
     } finally {
       if (mounted) {
@@ -139,21 +140,21 @@ class _ViewDashboardState extends State<ViewDashboard> {
       final shouldDelete = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: AppStrings.isArabic ? TextDirection.rtl : TextDirection.ltr,
           child: AlertDialog(
             backgroundColor: AppColors.slateGrey,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),
-            title: const Text(
-              'حذف التقرير',
+            title: Text(
+              AppStrings.t('delete_report'),
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
             ),
             content: Text(
-              'هل أنت متأكد من أنك تريد حذف تقرير المريض رقم ${record.patientId}؟\\n\\nلا يمكن التراجع عن هذه العملية.',
+              AppStrings.t('delete_confirm_body', params: {'id': record.patientId}),
               style: const TextStyle(
                 color: AppColors.textSecondary,
                 height: 1.6,
@@ -162,8 +163,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text(
-                  'إلغاء',
+                child: Text(
+                  AppStrings.t('cancel'),
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
               ),
@@ -181,7 +182,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
                   ),
                 ),
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('حذف'),
+                child: Text(AppStrings.t('delete')),
               ),
             ],
           ),
@@ -206,8 +207,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
       if (!succeeded) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('لم يتم حذف التقرير. تحقق من الاتصال بالخادم وحاول مجدداً.'),
+          SnackBar(
+            content: Text(AppStrings.t('delete_failed')),
           ),
         );
         return;
@@ -218,12 +219,12 @@ class _ViewDashboardState extends State<ViewDashboard> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حذف التقرير بنجاح.')),
+        SnackBar(content: Text(AppStrings.t('delete_success'))),
       );
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('حدث خطأ أثناء حذف التقرير: $error')),
+        SnackBar(content: Text(AppStrings.t('delete_error', params: {'error': error}))),
       );
     } finally {
       if (mounted) {
@@ -244,7 +245,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('تعذر فتح ملف التقرير')));
+      ).showSnackBar(SnackBar(content: Text(AppStrings.t('open_report_failed'))));
     }
   }
 
@@ -318,8 +319,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'سجلات التشخيص',
+        Text(
+          AppStrings.t('records_title'),
           style: TextStyle(
             color: Colors.black,
             fontSize: 34,
@@ -330,7 +331,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
         const SizedBox(height: 8),
 
         Text(
-          'عرض وإدارة تقارير التشخيص الطبي التي تم إنشاؤها بواسطة الذكاء الاصطناعي',
+          AppStrings.t('records_subtitle'),
           style: TextStyle(color: Colors.blueGrey.shade300, fontSize: 16),
         ),
       ],
@@ -372,7 +373,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
                         ),
                       )
                     : null,
-                hintText: 'ابحث بالرقم الوطني أو اسم ملف التقرير...',
+                hintText: AppStrings.t('records_search_hint'),
                 hintStyle: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 15,
@@ -402,8 +403,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
               ),
             ),
             icon: const Icon(Icons.add_rounded, size: 25),
-            label: const Text(
-              'تقرير جديد',
+            label: Text(
+              AppStrings.t('new_report'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
@@ -419,8 +420,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
   Widget _buildRecordsHeader() {
     return Row(
       children: [
-        const Text(
-          'التقارير السابقة',
+        Text(
+          AppStrings.t('previous_reports'),
           style: TextStyle(
             color: Colors.black,
             fontSize: 23,
@@ -450,7 +451,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
         if (_searchText.isNotEmpty)
           Text(
-            'نتائج البحث عن: $_searchText',
+            AppStrings.t('search_results_for', params: {'query': _searchText}),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 14,
@@ -519,7 +520,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Diagnosis #${record.diagnosisId}',
+                          AppStrings.t('diagnosis_number', params: {'id': record.diagnosisId}),
                           style: const TextStyle(
                             color: AppColors.cyanAccent,
                             fontWeight: FontWeight.bold,
@@ -534,7 +535,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
                   _buildInfoRow(
                     icon: Icons.badge_outlined,
-                    title: 'الرقم الوطني',
+                    title: AppStrings.t('patient_id'),
                     value: record.patientId.toString(),
                   ),
 
@@ -542,7 +543,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
                   _buildInfoRow(
                     icon: Icons.calendar_today_outlined,
-                    title: 'تاريخ التشخيص',
+                    title: AppStrings.t('diagnosis_date'),
                     value: record.date,
                   ),
 
@@ -550,7 +551,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
                   _buildInfoRow(
                     icon: Icons.picture_as_pdf_outlined,
-                    title: 'ملف التقرير',
+                    title: AppStrings.t('report_file'),
                     value: record.file,
                   ),
                 ],
@@ -667,8 +668,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
               ),
             ),
             icon: const Icon(Icons.picture_as_pdf_outlined, size: 21),
-            label: const Text(
-              'فتح التقرير',
+            label: Text(
+              AppStrings.t('open_report'),
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -689,8 +690,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
               ),
             ),
             icon: const Icon(Icons.delete_outline_rounded, size: 21),
-            label: const Text(
-              'حذف التقرير',
+            label: Text(
+              AppStrings.t('delete_report'),
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -730,8 +731,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
           const SizedBox(height: 20),
 
-          const Text(
-            'لا توجد تقارير',
+          Text(
+            AppStrings.t('no_reports'),
             style: TextStyle(
               color: Colors.white,
               fontSize: 20,
@@ -743,8 +744,8 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
           Text(
             _searchText.isEmpty
-                ? 'لم يتم إنشاء أي تقرير تشخيصي حتى الآن'
-                : 'لم يتم العثور على تقرير مطابق لعملية البحث',
+                ? AppStrings.t('no_reports_yet')
+                : AppStrings.t('no_matching_report'),
             style: const TextStyle(
               color: AppColors.textSecondary,
               fontSize: 14,
