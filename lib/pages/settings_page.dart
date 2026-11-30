@@ -223,7 +223,10 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return ValueListenableBuilder<int>(
+      valueListenable: AppPreferences.revision,
+      builder: (context, revision, child) {
+        return Scaffold(
       backgroundColor: AppColors.navyDark,
       body: Row(
         children: [
@@ -402,6 +405,8 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 
