@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'package:radiologist_ai/core/theme/app_colors.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 
 class Header extends StatelessWidget {
   const Header({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          "لوحة التشخيص الطبي الرئيسية",
+          AppStrings.t('dashboard_title'),
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
@@ -19,7 +20,7 @@ class Header extends StatelessWidget {
           ),
         ),
         Text(
-          "قم بإدراج صورة الأشعة وسيتكفل الذكاء الاصطناعي بالتوجيه والتشخيص.",
+          AppStrings.t('dashboard_subtitle'),
           style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
         ),
       ],
