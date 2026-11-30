@@ -36,8 +36,8 @@ class Sidebar extends StatelessWidget {
             const SizedBox(height: 40),
             const Icon(Icons.biotech, size: 64, color: AppColors.cyanAccent),
             const SizedBox(height: 16),
-            const Text(
-              'X-Ray AI\nDiagnostics',
+            Text(
+              AppStrings.t('sidebar_brand_title'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
