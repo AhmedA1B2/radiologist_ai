@@ -9,6 +9,8 @@ void main() {
   });
 
   test('all preferences persist and are restored by load()', () async {
+    AppPreferences.languageCode = 'en';
+    AppPreferences.languageCode = 'en';
     AppPreferences.includeXrayImageInPdf = false;
     AppPreferences.includeGradCamInPdf = true;
     AppPreferences.showModelScores = false;
@@ -16,6 +18,7 @@ void main() {
 
     await AppPreferences.save();
 
+    AppPreferences.languageCode = 'ar';
     AppPreferences.includeXrayImageInPdf = true;
     AppPreferences.includeGradCamInPdf = false;
     AppPreferences.showModelScores = true;
@@ -23,6 +26,7 @@ void main() {
 
     await AppPreferences.load();
 
+    expect(AppPreferences.languageCode, 'en');
     expect(AppPreferences.includeXrayImageInPdf, isFalse);
     expect(AppPreferences.includeGradCamInPdf, isTrue);
     expect(AppPreferences.showModelScores, isFalse);
@@ -30,6 +34,7 @@ void main() {
   });
 
   test('reset persists the documented defaults', () async {
+    AppPreferences.languageCode = 'en';
     AppPreferences.includeXrayImageInPdf = false;
     AppPreferences.includeGradCamInPdf = true;
     AppPreferences.showModelScores = false;
@@ -44,6 +49,7 @@ void main() {
 
     await AppPreferences.load();
 
+    expect(AppPreferences.languageCode, 'ar');
     expect(AppPreferences.includeXrayImageInPdf, isTrue);
     expect(AppPreferences.includeGradCamInPdf, isFalse);
     expect(AppPreferences.showModelScores, isTrue);
