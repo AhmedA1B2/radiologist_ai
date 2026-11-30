@@ -1448,7 +1448,7 @@ class _MainDashboardState extends State<MainDashboard> {
                   child: Text(
                     AppPreferences.showModelScores
                         ? "${AppStrings.modelLabel(_routerResult!.label)} "
-                            "(ثقة: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%)"
+                            "(${AppStrings.t('confidence_label')}: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%)"
                         : AppStrings.modelLabel(_routerResult!.label),
                     style: const TextStyle(
                       color: AppColors.cyanAccent,
@@ -1497,7 +1497,7 @@ class _MainDashboardState extends State<MainDashboard> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    result.label,
+                                    AppStrings.modelLabel(result.label),
                                     style: const TextStyle(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.bold,
