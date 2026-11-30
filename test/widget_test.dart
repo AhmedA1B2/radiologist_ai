@@ -46,7 +46,7 @@ void main() {
     expect(find.text('English'), findsOneWidget);
 
     await tester.tap(find.text('English').last);
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     expect(AppPreferences.languageCode, 'en');
     expect(find.text('Application settings'), findsOneWidget);
