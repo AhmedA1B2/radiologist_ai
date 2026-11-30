@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/ai_processing/explainability_service.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 
 class MedicalHeatmapView extends StatefulWidget {
   final GradCamResult result;
@@ -25,7 +26,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('التفسير البصري — ${result.specialistModelName.replaceAll('_model', '').toUpperCase()} Grad-CAM'),
+        title: Text('${AppStrings.t('heatmap_title')} — ${AppStrings.modelLabel(result.specialistModelName.replaceAll('_model', ''))} Grad-CAM'),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
@@ -58,23 +59,23 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                             runSpacing: 12,
                             children: [
                               _InfoValue(
-                                title: 'الفئة التي جرى تفسيرها',
+                                title: AppStrings.t('heatmap_class'),
                                 value: result.label,
                               ),
                               _InfoValue(
-                                title: 'ثقة Keras',
+                                title: AppStrings.t('heatmap_keras_confidence'),
                                 value: (result.confidence * 100).toStringAsFixed(2) + '%',
                               ),
                               _InfoValue(
-                                title: 'الطبقة',
+                                title: AppStrings.t('heatmap_layer'),
                                 value: result.layerName,
                               ),
                               _InfoValue(
-                                title: 'أكبر فرق Keras/TFLite',
+                                title: AppStrings.t('heatmap_difference'),
                                 value: result.maxAbsProbabilityDifference.toStringAsFixed(5),
                               ),
                               _InfoValue(
-                                title: 'أبعاد خريطة الخصائص',
+                                title: AppStrings.t('heatmap_shape'),
                                 value: result.featureMapShape.join(' × '),
                               ),
                             ],
@@ -90,16 +91,16 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                             children: [
                               Row(
                                 children: [
-                                  const Expanded(
+                                  Expanded(
                                     child: Text(
-                                      'صورة الإدخال والخريطة الحرارية',
+                                      AppStrings.t('heatmap_preview_heading'),
                                       style: TextStyle(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
                                     ),
                                   ),
-                                  const Text('عرض الخريطة'),
+                                  Text(AppStrings.t('heatmap_show_map')),
                                   Switch(
                                     value: _showHeatmap,
                                     onChanged: (value) {
@@ -149,7 +150,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
-                                    const Text('شفافية الخريطة'),
+                                    Text(AppStrings.t('heatmap_opacity')),
                                     Expanded(
                                       child: Slider(
                                         value: _opacity,
@@ -178,8 +179,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'متوسط فرق احتمالات Keras وTFLite: ' +
-                            result.meanAbsProbabilityDifference.toStringAsFixed(5),
+                        AppStrings.t('heatmap_mean_difference', params: {'value': result.meanAbsProbabilityDifference.toStringAsFixed(5)}),
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
@@ -195,8 +195,8 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'ملاحظة: تُعرض هنا الصورة بعد تجهيزها بالحجم 224×224 كما استُخدمت في التصنيف، لضمان تطابق مواضع الخريطة. Grad-CAM يوضح مناطق ساهمت في قرار النموذج ولا يحدد حدود الإصابة بدقة.',
+                      Text(
+                        AppStrings.t('heatmap_note'),
                         textAlign: TextAlign.start,
                       ),
                     ],
@@ -245,7 +245,7 @@ class _ImageError extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Text(
-          'تعذّر عرض الصورة: ' + message,
+          AppStrings.t('image_display_failed', params: {'message': message}),
           textAlign: TextAlign.center,
         ),
       ),
