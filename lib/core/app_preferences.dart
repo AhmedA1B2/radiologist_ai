@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 class AppPreferences {
   AppPreferences._();
 
+  static String languageCode = 'ar';
   static bool includeXrayImageInPdf = true;
   static bool includeGradCamInPdf = false;
   static bool showModelScores = true;
@@ -74,6 +75,9 @@ class AppPreferences {
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map) return;
 
+      final savedLanguage = decoded['languageCode'];
+      languageCode = savedLanguage == 'en' ? 'en' : 'ar';
+
       includeXrayImageInPdf = decoded['includeXrayImageInPdf'] is bool
           ? decoded['includeXrayImageInPdf'] as bool
           : true;
@@ -102,6 +106,7 @@ class AppPreferences {
   static Future<void> save() {
     notifyChanged();
     final encoded = const JsonEncoder.withIndent('  ').convert({
+      'languageCode': languageCode,
       'includeXrayImageInPdf': includeXrayImageInPdf,
       'includeGradCamInPdf': includeGradCamInPdf,
       'showModelScores': showModelScores,
@@ -124,6 +129,7 @@ class AppPreferences {
   }
 
   static void _restoreDefaultsInMemory() {
+    languageCode = 'ar';
     includeXrayImageInPdf = true;
     includeGradCamInPdf = false;
     showModelScores = true;
