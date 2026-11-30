@@ -1063,7 +1063,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
   Widget _buildFeet() {
     final List<String> sectionstext = [
-      'brain',
+      'brian',
       'chest',
       'teeth',
       'knee',
