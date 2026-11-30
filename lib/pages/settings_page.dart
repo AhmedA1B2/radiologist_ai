@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/body_of_main_view/sidebar.dart';
 import 'package:radiologist_ai/core/app_preferences.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -31,7 +32,7 @@ class _SettingsPageState extends State<SettingsPage> {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('تم حفظ الإعداد بنجاح.')),
+        SnackBar(content: Text(AppStrings.t('saved_ok'))),
       );
     } catch (error) {
       // Restore the in-memory value even if the settings page was closed
@@ -43,11 +44,96 @@ class _SettingsPageState extends State<SettingsPage> {
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تعذر حفظ الإعداد، تمت إعادة قيمته السابقة. $error'),
+          content: Text(AppStrings.t('save_failed', params: {'error': error})),
           duration: const Duration(seconds: 6),
         ),
       );
     }
+  }
+
+  Future<void> _saveLanguage(String? nextLanguage) async {
+    if (_saving || nextLanguage == null ||
+        !const ['ar', 'en'].contains(nextLanguage) ||
+        nextLanguage == AppPreferences.languageCode) {
+      return;
+    }
+
+    final previousLanguage = AppPreferences.languageCode;
+    setState(() {
+      AppPreferences.languageCode = nextLanguage;
+      _saving = true;
+    });
+
+    try {
+      await AppPreferences.save();
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppStrings.t('language_saved'))),
+      );
+    } catch (error) {
+      AppPreferences.languageCode = previousLanguage;
+      AppPreferences.notifyChanged();
+      if (!mounted) return;
+      setState(() => _saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.t('save_failed', params: {'error': error})),
+        ),
+      );
+    }
+  }
+
+  Widget _buildLanguageSelector() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.language_rounded, color: AppColors.cyanAccentDark, size: 28),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  AppStrings.t('language_title'),
+                  style: const TextStyle(
+                    color: AppColors.slateGrey,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  AppStrings.t('language_description'),
+                  style: TextStyle(color: Colors.blueGrey.shade500, fontSize: 13),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          DropdownButton<String>(
+            value: AppPreferences.languageCode,
+            onChanged: _saving ? null : _saveLanguage,
+            items: [
+              DropdownMenuItem(
+                value: 'ar',
+                child: Text(AppStrings.t('arabic')),
+              ),
+              DropdownMenuItem(
+                value: 'en',
+                child: Text(AppStrings.t('english')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _confirmReset() async {
@@ -56,27 +142,27 @@ class _SettingsPageState extends State<SettingsPage> {
     final shouldReset = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
+        textDirection: AppStrings.isArabic ? TextDirection.rtl : TextDirection.ltr,
         child: AlertDialog(
           backgroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          title: const Text(
-            'إعادة ضبط الإعدادات',
+          title: Text(
+            AppStrings.t('reset_settings'),
             style: TextStyle(
               color: AppColors.slateGrey,
               fontWeight: FontWeight.bold,
             ),
           ),
-          content: const Text(
-            'ستعود الخيارات إلى قيمها الافتراضية. هل تريد المتابعة؟',
+          content: Text(
+            AppStrings.t('reset_prompt'),
             style: TextStyle(color: AppColors.slateGrey, height: 1.6),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('إلغاء'),
+              child: Text(AppStrings.t('cancel')),
             ),
             FilledButton(
               style: FilledButton.styleFrom(
@@ -84,7 +170,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 foregroundColor: Colors.white,
               ),
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('إعادة الضبط'),
+              child: Text(AppStrings.t('reset_button')),
             ),
           ],
         ),
@@ -92,6 +178,8 @@ class _SettingsPageState extends State<SettingsPage> {
     );
 
     if (shouldReset != true || !mounted) return;
+
+    final previousLanguageCode = AppPreferences.languageCode;
 
     final previousValues = <String, bool>{
       'includeXrayImageInPdf': AppPreferences.includeXrayImageInPdf,
@@ -107,8 +195,8 @@ class _SettingsPageState extends State<SettingsPage> {
 
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('تمت إعادة الإعدادات إلى القيم الافتراضية وحفظها.'),
+        SnackBar(
+          content: Text(AppStrings.t('reset_success')),
         ),
       );
     } catch (error) {
@@ -119,13 +207,14 @@ class _SettingsPageState extends State<SettingsPage> {
       AppPreferences.showModelScores = previousValues['showModelScores']!;
       AppPreferences.confirmBeforeDelete =
           previousValues['confirmBeforeDelete']!;
+      AppPreferences.languageCode = previousLanguageCode;
       AppPreferences.notifyChanged();
 
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تعذرت إعادة ضبط الإعدادات وحفظها: $error'),
+          content: Text(AppStrings.t('reset_failed', params: {'error': error})),
           duration: const Duration(seconds: 6),
         ),
       );
@@ -142,7 +231,7 @@ class _SettingsPageState extends State<SettingsPage> {
           Expanded(
             flex: 7,
             child: Directionality(
-              textDirection: TextDirection.rtl,
+              textDirection: AppStrings.isArabic ? TextDirection.rtl : TextDirection.ltr,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(34, 30, 34, 34),
                 child: Center(
@@ -157,8 +246,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text(
-                                    'إعدادات التطبيق',
+                                  Text(
+                                    AppStrings.t('settings_title'),
                                     style: TextStyle(
                                       color: AppColors.slateGrey,
                                       fontSize: 32,
@@ -167,7 +256,7 @@ class _SettingsPageState extends State<SettingsPage> {
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'تحكّم في طريقة عرض نتائج التحليل وتجهيز التقارير.',
+                                    AppStrings.t('settings_subtitle'),
                                     style: TextStyle(
                                       color: Colors.blueGrey.shade500,
                                       fontSize: 15,
@@ -177,8 +266,8 @@ class _SettingsPageState extends State<SettingsPage> {
                               ),
                             ),
                             if (_saving)
-                              const Tooltip(
-                                message: 'جارٍ حفظ الإعدادات',
+                              Tooltip(
+                                message: AppStrings.t('saving_settings'),
                                 child: SizedBox(
                                   width: 22,
                                   height: 22,
@@ -190,7 +279,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               )
                             else
                               IconButton(
-                                tooltip: 'إعادة ضبط الإعدادات',
+                                tooltip: AppStrings.t('reset_settings'),
                                 onPressed: _saving ? null : _confirmReset,
                                 icon: const Icon(
                                   Icons.restart_alt_rounded,
@@ -202,18 +291,20 @@ class _SettingsPageState extends State<SettingsPage> {
                         ),
                         const SizedBox(height: 26),
                         _buildIntroCard(),
+                        const SizedBox(height: 18),
+                        _buildLanguageSelector(),
                         const SizedBox(height: 24),
                         _buildSectionTitle(
                           icon: Icons.picture_as_pdf_outlined,
-                          title: 'إعدادات التقارير',
-                          subtitle: 'خيارات تؤثر في إنشاء التقارير وحفظها.',
+                          title: AppStrings.t('settings_reports'),
+                          subtitle: AppStrings.t('settings_reports_sub'),
                         ),
                         const SizedBox(height: 12),
                         _buildSettingTile(
                           icon: Icons.image_outlined,
-                          title: 'إرفاق صورة الأشعة في ملف PDF',
+                          title: AppStrings.t('include_xray_title'),
                           description:
-                              'عند التفعيل، تُضاف صورة الأشعة الأصلية المحددة إلى التقرير المُنشأ.',
+                              AppStrings.t('include_xray_description'),
                           value: AppPreferences.includeXrayImageInPdf,
                           onChanged: _saving
                               ? null
@@ -228,9 +319,9 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(height: 12),
                         _buildSettingTile(
                           icon: Icons.center_focus_strong_rounded,
-                          title: 'إرفاق خريطة Grad-CAM في ملف PDF',
+                          title: AppStrings.t('include_gradcam_title'),
                           description:
-                              'عند التفعيل، ينشئ النظام خريطة تفسير للنموذج المختص ويضيف صورة الإدخال مع الخريطة المركّبة واسم الطبقة إلى التقرير. يتطلب ملف Keras المطابق لكل تخصص، ويعمل حالياً على Windows فقط، وقد يزيد وقت إنشاء التقرير.',
+                              AppStrings.t('include_gradcam_description'),
                           value: AppPreferences.includeGradCamInPdf,
                           onChanged: _saving
                               ? null
@@ -245,15 +336,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(height: 24),
                         _buildSectionTitle(
                           icon: Icons.analytics_outlined,
-                          title: 'عرض نتائج الذكاء الاصطناعي',
-                          subtitle: 'خصّص المعلومات الظاهرة في لوحة التحليل.',
+                          title: AppStrings.t('settings_ai'),
+                          subtitle: AppStrings.t('settings_ai_sub'),
                         ),
                         const SizedBox(height: 12),
                         _buildSettingTile(
                           icon: Icons.percent_rounded,
-                          title: 'إظهار درجات النموذج',
+                          title: AppStrings.t('show_scores_title'),
                           description:
-                              'يعرض أو يخفي الدرجة الرقمية والمؤشر المرئي بجانب نتائج النموذج في لوحة التحليل. لا يغيّر هذا الخيار محتوى ملف PDF.',
+                              AppStrings.t('show_scores_description'),
                           value: AppPreferences.showModelScores,
                           onChanged: _saving
                               ? null
@@ -267,15 +358,15 @@ class _SettingsPageState extends State<SettingsPage> {
                         const SizedBox(height: 24),
                         _buildSectionTitle(
                           icon: Icons.security_outlined,
-                          title: 'إدارة السجلات',
-                          subtitle: 'إعدادات تساعد على تجنّب الحذف غير المقصود.',
+                          title: AppStrings.t('settings_records'),
+                          subtitle: AppStrings.t('settings_records_sub'),
                         ),
                         const SizedBox(height: 12),
                         _buildSettingTile(
                           icon: Icons.delete_outline_rounded,
-                          title: 'التأكيد قبل حذف التقرير',
+                          title: AppStrings.t('confirm_delete_title'),
                           description:
-                              'عند التفعيل، تظهر نافذة تأكيد قبل إرسال طلب حذف التقرير من السجلات.',
+                              AppStrings.t('confirm_delete_description'),
                           value: AppPreferences.confirmBeforeDelete,
                           onChanged: _saving
                               ? null
@@ -296,7 +387,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           child: TextButton.icon(
                             onPressed: _saving ? null : _confirmReset,
                             icon: const Icon(Icons.refresh_rounded),
-                            label: const Text('استعادة الإعدادات الافتراضية'),
+                            label: Text(AppStrings.t('restore_defaults')),
                             style: TextButton.styleFrom(
                               foregroundColor: AppColors.cyanAccentDark,
                             ),
@@ -322,7 +413,7 @@ class _SettingsPageState extends State<SettingsPage> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           CircleAvatar(
             radius: 30,
@@ -339,7 +430,7 @@ class _SettingsPageState extends State<SettingsPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'إعدادات تناسب طريقة عملك',
+                  AppStrings.t('settings_intro_title'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -348,7 +439,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 SizedBox(height: 7),
                 Text(
-                  'تُحفظ الخيارات على هذا الجهاز وتُطبّق في الصفحات المرتبطة بها.',
+                  AppStrings.t('settings_intro_description'),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     height: 1.6,
@@ -486,7 +577,7 @@ class _SettingsPageState extends State<SettingsPage> {
           SizedBox(width: 12),
           Expanded(
             child: Text(
-              'تنبيه: درجات النموذج مؤشرات حسابية وليست احتمالات سريرية مؤكدة. يجب مراجعة الصور والنتائج من مختص مؤهل، ولا يُستخدم التطبيق وحده لاتخاذ قرار طبي.',
+              AppStrings.t('settings_notice'),
               style: TextStyle(
                 color: Color(0xFF92400E),
                 fontSize: 13,
