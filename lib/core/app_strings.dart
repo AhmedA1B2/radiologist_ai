@@ -36,6 +36,37 @@ class AppStrings {
       case 'shoulder': return t('body_shoulder');
       case 'wrist': return t('body_wrist');
       case 'other': return t('body_other');
+      case 'brain tumor': return t('class_brain_tumor');
+      case 'healthy': return t('class_healthy');
+      case 'glioma_tumor': return t('class_glioma');
+      case 'meningioma_tumor': return t('class_meningioma');
+      case 'pituitary_tumor': return t('class_pituitary');
+      case 'covid-19': return t('class_covid');
+      case 'emphysema': return t('class_emphysema');
+      case 'normal': return t('class_normal');
+      case 'tuberculosis': return t('class_tuberculosis');
+      case 'lung_opacity': return t('class_lung_opacity');
+      case 'pneumonia': return t('class_pneumonia');
+      case 'negative': return t('class_negative');
+      case 'positive': return t('class_positive');
+      case 'mild': return t('class_mild');
+      case 'moderate': return t('class_moderate');
+      case 'severe': return t('class_severe');
+      case '0normal': return t('class_normal');
+      case '1doubtful': return t('class_doubtful');
+      case '2mild': return t('class_mild');
+      case '3moderate': return t('class_moderate');
+      case '4severe': return t('class_severe');
+      case 'osteopenia': return t('class_osteopenia');
+      case 'osteoporosis': return t('class_osteoporosis');
+      case 'liver_healthy_case': return t('class_liver_healthy');
+      case 'liver_tumor_case': return t('class_liver_tumor');
+      case 'bdc-bdr': return label;
+      case 'caries': return t('class_caries');
+      case 'fractured teeth': return t('class_fractured_teeth');
+      case 'healthy teeth': return t('class_healthy_teeth');
+      case 'impacted teeth': return t('class_impacted_teeth');
+      case 'infection': return t('class_infection');
       default: return label;
     }
   }
@@ -106,6 +137,32 @@ class AppStrings {
       'body_shoulder': 'الكتف',
       'body_wrist': 'المعصم',
       'body_other': 'نوع آخر',
+      'class_brain_tumor': 'ورم دماغي',
+      'class_healthy': 'سليم',
+      'class_glioma': 'ورم دبقي',
+      'class_meningioma': 'ورم سحائي',
+      'class_pituitary': 'ورم الغدة النخامية',
+      'class_covid': 'كوفيد-19',
+      'class_emphysema': 'انتفاخ الرئة',
+      'class_normal': 'طبيعي',
+      'class_tuberculosis': 'السل',
+      'class_lung_opacity': 'عتامة رئوية',
+      'class_pneumonia': 'التهاب رئوي',
+      'class_negative': 'سلبي',
+      'class_positive': 'إيجابي',
+      'class_mild': 'خفيف',
+      'class_moderate': 'متوسط',
+      'class_severe': 'شديد',
+      'class_doubtful': 'مشتبه به',
+      'class_osteopenia': 'نقص كثافة العظام',
+      'class_osteoporosis': 'هشاشة العظام',
+      'class_liver_healthy': 'حالة كبد سليمة',
+      'class_liver_tumor': 'حالة ورم كبدي',
+      'class_caries': 'تسوّس الأسنان',
+      'class_fractured_teeth': 'أسنان مكسورة',
+      'class_healthy_teeth': 'أسنان سليمة',
+      'class_impacted_teeth': 'أسنان مطمورة',
+      'class_infection': 'عدوى',
       'records_title': 'سجلات التشخيص',
       'records_subtitle': 'استعرض تقارير التحليل الطبي التي أنشأها النظام وأدرها.',
       'records_search_hint': 'ابحث بالرقم الوطني أو اسم ملف التقرير...',
@@ -280,6 +337,32 @@ class AppStrings {
       'body_shoulder': 'Shoulder',
       'body_wrist': 'Wrist',
       'body_other': 'Other',
+      'class_brain_tumor': 'Brain tumor',
+      'class_healthy': 'Healthy',
+      'class_glioma': 'Glioma tumor',
+      'class_meningioma': 'Meningioma tumor',
+      'class_pituitary': 'Pituitary tumor',
+      'class_covid': 'COVID-19',
+      'class_emphysema': 'Emphysema',
+      'class_normal': 'Normal',
+      'class_tuberculosis': 'Tuberculosis',
+      'class_lung_opacity': 'Lung opacity',
+      'class_pneumonia': 'Pneumonia',
+      'class_negative': 'Negative',
+      'class_positive': 'Positive',
+      'class_mild': 'Mild',
+      'class_moderate': 'Moderate',
+      'class_severe': 'Severe',
+      'class_doubtful': 'Doubtful',
+      'class_osteopenia': 'Osteopenia',
+      'class_osteoporosis': 'Osteoporosis',
+      'class_liver_healthy': 'Healthy liver case',
+      'class_liver_tumor': 'Liver tumor case',
+      'class_caries': 'Dental caries',
+      'class_fractured_teeth': 'Fractured teeth',
+      'class_healthy_teeth': 'Healthy teeth',
+      'class_impacted_teeth': 'Impacted teeth',
+      'class_infection': 'Infection',
       'records_title': 'Diagnosis records',
       'records_subtitle': 'Review and manage the medical analysis reports created by the system.',
       'records_search_hint': 'Search by national ID or report file name...',
