@@ -189,7 +189,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Text(
-                            result.warning,
+                            AppStrings.t('gradcam_warning'),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ),
