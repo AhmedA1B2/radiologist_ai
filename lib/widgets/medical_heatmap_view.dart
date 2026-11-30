@@ -32,7 +32,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
             padding: const EdgeInsetsDirectional.only(end: 16),
             child: Center(
               child: Text(
-                result.label,
+                AppStrings.modelLabel(result.label),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -60,7 +60,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                             children: [
                               _InfoValue(
                                 title: AppStrings.t('heatmap_class'),
-                                value: result.label,
+                                value: AppStrings.modelLabel(result.label),
                               ),
                               _InfoValue(
                                 title: AppStrings.t('heatmap_keras_confidence'),
