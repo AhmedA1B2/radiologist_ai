@@ -147,6 +147,23 @@ class _SettingsPageState extends State<SettingsPage> {
                         _buildIntroCard(),
                         const SizedBox(height: 24),
                         _buildSectionTitle(
+                          icon: Icons.auto_awesome_outlined,
+                          title: 'تحسين صور الأشعة',
+                          subtitle: 'تحسين التباين المحلي قبل إدخال الصورة إلى نماذج الذكاء الاصطناعي.',
+                        ),
+                        const SizedBox(height: 12),
+                        _buildSettingTile(
+                          icon: Icons.high_quality_outlined,
+                          title: 'تحسين جودة صور الأشعة',
+                          description:
+                              'يُطبّق تحسين التباين والتفاصيل على نسخة المعالجة المستخدمة في التحليل فقط، مع الاحتفاظ بالصورة الأصلية دون تغيير.',
+                          value: AppPreferences.enhanceXrayImages,
+                          onChanged: (value) => _saveSetting(
+                            () => AppPreferences.enhanceXrayImages = value,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+                        _buildSectionTitle(
                           icon: Icons.picture_as_pdf_outlined,
                           title: 'إعدادات التقارير',
                           subtitle: 'خيارات تؤثر في إنشاء التقارير وحفظها.',
