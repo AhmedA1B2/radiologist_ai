@@ -10,6 +10,7 @@ import 'package:radiologist_ai/api/send_diagnosis.dart';
 import 'package:radiologist_ai/body_of_main_view/header.dart';
 import 'package:radiologist_ai/body_of_main_view/models/process_step.dart';
 import 'package:radiologist_ai/body_of_main_view/sidebar.dart';
+import 'package:radiologist_ai/core/app_preferences.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
@@ -573,6 +574,7 @@ class _MainDashboardState extends State<MainDashboard> {
       // 1. معالجة الصورة
       final inputTensor = await ImagePreProcessor.processImageAsTensor(
         selectedFile.path,
+        enhance: AppPreferences.enhanceXrayImages,
       );
 
       if (!mounted) return;
