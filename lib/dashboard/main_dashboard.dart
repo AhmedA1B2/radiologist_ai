@@ -700,6 +700,7 @@ class _MainDashboardState extends State<MainDashboard> {
       // 1. معالجة الصورة
       final inputTensor = await ImagePreProcessor.processImageAsTensor(
         selectedFile.path,
+        enhance: AppPreferences.enhanceXrayImages,
       );
       _lastInputTensor = inputTensor;
 
