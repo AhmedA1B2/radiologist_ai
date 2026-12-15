@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 import 'package:radiologist_ai/customs/custom_blur_background/custom_blur_background.dart';
 
 class CustomDialogue extends StatefulWidget {
@@ -80,7 +81,7 @@ class _CustomDialogueState extends State<CustomDialogue> {
                           controller: widget.numController,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            hintText: 'Enter your password',
+                            hintText: AppStrings.t('patient_id_hint'),
                             filled: true,
                             fillColor: AppColors.slateGrey,
                             border: OutlineInputBorder(

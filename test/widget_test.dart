@@ -1,30 +1,61 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:radiologist_ai/core/app_preferences.dart';
 import 'package:radiologist_ai/main.dart';
+import 'package:radiologist_ai/pages/settings_page.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('login screen supports Arabic and English on launch', (
+    WidgetTester tester,
+  ) async {
+    AppPreferences.languageCode = 'ar';
     await tester.pumpWidget(const MedicalXRayApp());
+    await tester.pumpAndSettle();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('مرحباً بعودتك'), findsOneWidget);
+    expect(find.text('اسم المستخدم'), findsOneWidget);
+    expect(find.text('كلمة المرور'), findsOneWidget);
+    expect(find.text('تسجيل الدخول'), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    // Recreate the app as it would be after loading a saved English preference.
+    await tester.pumpWidget(const SizedBox.shrink());
+    AppPreferences.languageCode = 'en';
+    await tester.pumpWidget(const MedicalXRayApp());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    expect(find.text('Username'), findsOneWidget);
+    expect(find.text('Password'), findsOneWidget);
+    expect(find.text('Sign in'), findsOneWidget);
+  });
+
+  testWidgets('settings language selector refreshes the page and sidebar', (
+    WidgetTester tester,
+  ) async {
+    AppPreferences.languageCode = 'ar';
+    await tester.pumpWidget(
+      const MaterialApp(home: SettingsPage()),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('لغة التطبيق'), findsOneWidget);
+    expect(find.text('إعدادات التطبيق'), findsOneWidget);
+    expect(find.byType(DropdownButton<String>), findsOneWidget);
+
+    // Simulate selecting the saved preference. Persistence is covered by
+    // app_preferences_test.dart; this test checks the UI refresh path.
+    AppPreferences.languageCode = 'en';
+    AppPreferences.notifyChanged();
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Application settings'), findsOneWidget);
+    expect(find.text('App language'), findsOneWidget);
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Records'), findsOneWidget);
+
+    AppPreferences.languageCode = 'ar';
+    AppPreferences.notifyChanged();
+    await tester.pump();
+    expect(find.text('إعدادات التطبيق'), findsOneWidget);
   });
 }

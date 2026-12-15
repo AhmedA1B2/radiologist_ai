@@ -1,9 +1,12 @@
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/ai_processing/diagnostic_result.dart';
+import 'package:radiologist_ai/ai_processing/explainability_service.dart';
+import 'package:radiologist_ai/widgets/medical_heatmap_view.dart';
 import 'package:radiologist_ai/ai_processing/image_pre_processor.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:radiologist_ai/api/send_diagnosis.dart';
@@ -11,6 +14,8 @@ import 'package:radiologist_ai/body_of_main_view/header.dart';
 import 'package:radiologist_ai/body_of_main_view/models/process_step.dart';
 import 'package:radiologist_ai/body_of_main_view/sidebar.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
+import 'package:radiologist_ai/core/app_preferences.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:pdf/pdf.dart';
 import 'package:radiologist_ai/customs/custom_dialogue/custom_dialogue.dart';
@@ -24,6 +29,7 @@ class MainDashboard extends StatefulWidget {
 
 class _MainDashboardState extends State<MainDashboard> {
   final AIPipelineService _aiService = AIPipelineService();
+  final ExplainabilityService _explainabilityService = ExplainabilityService();
 
   final TextEditingController numController = TextEditingController();
 
@@ -31,11 +37,16 @@ class _MainDashboardState extends State<MainDashboard> {
 
   ProcessStep _currentStep = ProcessStep.idle;
 
-  String _statusMessage = "بانتظار الصورة...";
+  String _statusMessage = AppStrings.t('waiting_for_image');
 
   DiagnosticResult? _routerResult;
 
   List<DiagnosticResult>? _finalResults;
+
+  List<List<List<List<double>>>>? _lastInputTensor;
+  bool _isGeneratingGradCam = false;
+  String? _gradCamError;
+  GradCamResult? _gradCamResult;
 
   bool showCustomDialogue = false;
 
@@ -83,10 +94,33 @@ class _MainDashboardState extends State<MainDashboard> {
     try {
       final pdf = pw.Document();
 
-      // قراءة صورة الأشعة
-      pw.MemoryImage? xrayImage;
+      // Generate the explanation only when the user enabled the PDF option.
+      GradCamResult? pdfGradCamResult;
+      pw.MemoryImage? gradCamInputImage;
+      pw.MemoryImage? gradCamOverlayImage;
 
-      if (_selectedImage != null && await _selectedImage!.exists()) {
+      if (AppPreferences.includeGradCamInPdf) {
+        // A failed verification aborts PDF creation instead of attaching an
+        // unrelated or unverified heatmap.
+        pdfGradCamResult = await _ensureGradCam();
+        final inputFile = File(pdfGradCamResult.modelInputPath);
+        final overlayFile = File(pdfGradCamResult.overlayPath);
+
+        if (!await inputFile.exists() || !await overlayFile.exists()) {
+          throw const FileSystemException(
+            'Grad-CAM images are no longer available. Generate the explanation again.',
+          );
+        }
+
+        gradCamInputImage = pw.MemoryImage(await inputFile.readAsBytes());
+        gradCamOverlayImage = pw.MemoryImage(await overlayFile.readAsBytes());
+      }
+
+      // Attach the original X-ray only when its corresponding setting is on.
+      pw.MemoryImage? xrayImage;
+      if (AppPreferences.includeXrayImageInPdf &&
+          _selectedImage != null &&
+          await _selectedImage!.exists()) {
         final imageBytes = await _selectedImage!.readAsBytes();
         xrayImage = pw.MemoryImage(imageBytes);
       }
@@ -257,6 +291,93 @@ class _MainDashboardState extends State<MainDashboard> {
                 ),
               ),
 
+              pw.SizedBox(height: 20),
+            ],
+
+            // Model explanation: original model input and Grad-CAM overlay.
+            if (gradCamInputImage != null &&
+                gradCamOverlayImage != null &&
+                pdfGradCamResult != null) ...[
+              pw.Text(
+                'MODEL EXPLANATION — GRAD-CAM',
+                style: pw.TextStyle(
+                  fontSize: 13,
+                  fontWeight: pw.FontWeight.bold,
+                  color: PdfColors.cyan800,
+                ),
+              ),
+              pw.SizedBox(height: 8),
+              pw.Text(
+                'Specialist model: ${pdfGradCamResult.specialistModelName}',
+                style: const pw.TextStyle(fontSize: 9),
+              ),
+              pw.SizedBox(height: 10),
+              pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(
+                    child: pw.Column(
+                      children: [
+                        pw.Text(
+                          'MODEL INPUT',
+                          style: pw.TextStyle(
+                            fontSize: 9,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                        pw.SizedBox(height: 6),
+                        pw.Image(
+                          gradCamInputImage,
+                          height: 190,
+                          fit: pw.BoxFit.contain,
+                        ),
+                      ],
+                    ),
+                  ),
+                  pw.SizedBox(width: 12),
+                  pw.Expanded(
+                    child: pw.Column(
+                      children: [
+                        pw.Text(
+                          'GRAD-CAM OVERLAY',
+                          style: pw.TextStyle(
+                            fontSize: 9,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
+                        pw.SizedBox(height: 6),
+                        pw.Image(
+                          gradCamOverlayImage,
+                          height: 190,
+                          fit: pw.BoxFit.contain,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              pw.SizedBox(height: 8),
+              pw.Text(
+                'Explained class: ${pdfGradCamResult.label} '
+                '(${(pdfGradCamResult.confidence * 100).toStringAsFixed(2)}%)',
+                style: const pw.TextStyle(fontSize: 9),
+              ),
+              pw.Text(
+                'Target feature layer: ${pdfGradCamResult.layerName}',
+                style: const pw.TextStyle(fontSize: 9),
+              ),
+              pw.Text(
+                'Feature map shape: ${pdfGradCamResult.featureMapShape.join(' × ')}',
+                style: const pw.TextStyle(fontSize: 9),
+              ),
+              pw.SizedBox(height: 6),
+              pw.Text(
+                pdfGradCamResult.warning,
+                style: const pw.TextStyle(
+                  fontSize: 8,
+                  color: PdfColors.grey700,
+                ),
+              ),
               pw.SizedBox(height: 20),
             ],
 
@@ -441,7 +562,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
       // اختيار مكان حفظ الملف
       String? outputPath = await FilePicker.saveFile(
-        dialogTitle: 'Save Diagnostic Report',
+        dialogTitle: AppStrings.t('save_pdf'),
         fileName: 'diagnostic_report.pdf',
         type: FileType.custom,
         allowedExtensions: ['pdf'],
@@ -466,7 +587,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم حفظ التقرير بنجاح:\n$outputPath'),
+          content: Text(AppStrings.t('pdf_saved', params: {'path': outputPath})),
         ),
       );
 
@@ -476,7 +597,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('حدث خطأ أثناء إنشاء التقرير: $e'),
+          content: Text(AppStrings.t('pdf_create_failed', params: {'error': e})),
         ),
       );
 
@@ -518,7 +639,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
       setState(() {
         _currentStep = ProcessStep.idle;
-        _statusMessage = "النظام جاهز (الموجه محمل)";
+        _statusMessage = AppStrings.t('system_ready');
       });
 
       print('[AI INIT] تم تحميل نموذج التوجيه بنجاح.');
@@ -530,8 +651,7 @@ class _MainDashboardState extends State<MainDashboard> {
       setState(() {
         _currentStep = ProcessStep.error;
         _statusMessage =
-            'فشل تهيئة نظام الذكاء الاصطناعي.\n'
-            'الخطأ: $e\n\nStackTrace:\n$stackTrace';
+            AppStrings.t('system_init_failed', params: {'error': e, 'stackTrace': stackTrace});
       });
     }
   }
@@ -544,7 +664,8 @@ class _MainDashboardState extends State<MainDashboard> {
     // منع اختيار صورة أثناء المعالجة
     if (_currentStep == ProcessStep.routing ||
         _currentStep == ProcessStep.diagnosing ||
-        _currentStep == ProcessStep.loadingSpecialist) {
+        _currentStep == ProcessStep.loadingSpecialist ||
+        _isGeneratingGradCam) {
       return;
     }
 
@@ -560,6 +681,10 @@ class _MainDashboardState extends State<MainDashboard> {
 
       final selectedFile = File(result.files.single.path!);
 
+      // Remove the previous case's temporary explanation files.
+      await _explainabilityService.clearTemporaryFiles();
+      _gradCamResult = null;
+
       if (!mounted) return;
 
       setState(() {
@@ -567,13 +692,17 @@ class _MainDashboardState extends State<MainDashboard> {
         _currentStep = ProcessStep.routing;
         _routerResult = null;
         _finalResults = null;
-        _statusMessage = "1. جاري معالجة الصورة والتوجيه...";
+        _lastInputTensor = null;
+        _gradCamError = null;
+        _statusMessage = AppStrings.t('analysis_processing');
       });
 
       // 1. معالجة الصورة
       final inputTensor = await ImagePreProcessor.processImageAsTensor(
         selectedFile.path,
+        enhance: AppPreferences.enhanceXrayImages,
       );
+      _lastInputTensor = inputTensor;
 
       if (!mounted) return;
 
@@ -591,8 +720,7 @@ class _MainDashboardState extends State<MainDashboard> {
           _currentStep = ProcessStep.complete;
 
           _statusMessage =
-              "الصورة غير مدعومة.\n"
-              "يرجى اختيار صورة أشعة طبية من الأنواع المدعومة.";
+              AppStrings.t('image_unsupported_status');
         });
 
         // إيقاف المعالجة وعدم تحميل أي نموذج مختص
@@ -606,8 +734,7 @@ class _MainDashboardState extends State<MainDashboard> {
         _currentStep = ProcessStep.loadingSpecialist;
 
         _statusMessage =
-            "2. تم تحديد الأشعة: ${routerResult.label}. "
-            "جاري تحميل النموذج المختص...";
+            AppStrings.t('analysis_routing', params: {'label': AppStrings.modelLabel(routerResult.label)});
       });
 
       // 5. تحميل النموذج المختص
@@ -619,7 +746,7 @@ class _MainDashboardState extends State<MainDashboard> {
         _currentStep = ProcessStep.diagnosing;
 
         _statusMessage =
-            "3. جاري فحص وتشخيص ${routerResult.label}...";
+            AppStrings.t('analysis_diagnosing', params: {'label': AppStrings.modelLabel(routerResult.label)});
       });
 
       // 6. تشغيل نموذج التشخيص
@@ -633,7 +760,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
         _currentStep = ProcessStep.complete;
 
-        _statusMessage = "اكتمل التشخيص بنجاح.";
+        _statusMessage = AppStrings.t('analysis_complete');
       });
     } catch (e, stackTrace) {
       _logDiagnosticError('AI ANALYSIS ERROR', e, stackTrace);
@@ -644,9 +771,95 @@ class _MainDashboardState extends State<MainDashboard> {
         _currentStep = ProcessStep.error;
 
         _statusMessage =
-            'حدث خطأ أثناء تحليل الصورة.\n'
-            'الخطأ: $e\n\nStackTrace:\n$stackTrace';
+            AppStrings.t('analysis_failed', params: {'error': e, 'stackTrace': stackTrace});
       });
+    }
+  }
+
+
+  // ============================================================
+  // SPECIALIST GRAD-CAM (OPTIONAL EXPLANATION)
+  // ============================================================
+
+  Future<GradCamResult> _ensureGradCam() async {
+    final cached = _gradCamResult;
+    if (cached != null) return cached;
+
+    if (_isGeneratingGradCam) {
+      throw StateError('Grad-CAM is already being generated.');
+    }
+
+    final inputTensor = _lastInputTensor;
+    final specialistModelName = _aiService.currentSpecialistName;
+    final results = _finalResults;
+
+    if (inputTensor == null ||
+        specialistModelName == null ||
+        results == null ||
+        results.isEmpty) {
+      throw StateError(
+        'A completed specialist diagnosis is required before Grad-CAM.',
+      );
+    }
+
+    final classIndex = results.first.classIndex;
+    if (classIndex < 0) {
+      throw StateError(
+        'The original output class index is unavailable. '
+        'Rebuild the app with classIndex support.',
+      );
+    }
+
+    if (mounted) {
+      setState(() {
+        _isGeneratingGradCam = true;
+        _gradCamError = null;
+      });
+    }
+
+    try {
+      final generated = await _explainabilityService.generateSpecialistGradCam(
+        specialistModelName: specialistModelName,
+        inputTensor: inputTensor,
+        classIndex: classIndex,
+      );
+
+      _gradCamResult = generated;
+      if (mounted) {
+        setState(() => _gradCamError = null);
+      }
+      return generated;
+    } catch (error, stackTrace) {
+      _logDiagnosticError('SPECIALIST GRAD-CAM ERROR', error, stackTrace);
+      if (mounted) {
+        setState(() => _gradCamError = error.toString());
+      }
+      rethrow;
+    } finally {
+      if (mounted) {
+        setState(() => _isGeneratingGradCam = false);
+      }
+    }
+  }
+
+  Future<void> _showGradCam() async {
+    try {
+      final result = await _ensureGradCam();
+      if (!mounted) return;
+
+      await Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (_) => MedicalHeatmapView(result: result),
+        ),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppStrings.t('gradcam_create_failed', params: {'error': error})),
+          duration: const Duration(seconds: 8),
+        ),
+      );
     }
   }
 
@@ -658,6 +871,7 @@ class _MainDashboardState extends State<MainDashboard> {
   void dispose() {
     numController.dispose();
     _aiService.dispose();
+    unawaited(_explainabilityService.clearTemporaryFiles());
     super.dispose();
   }
 
@@ -735,9 +949,9 @@ class _MainDashboardState extends State<MainDashboard> {
                 // التأكد من وجود صورة
                 if (_selectedImage == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text(
-                        'Please select an X-ray image first',
+                        AppStrings.t('select_image_first'),
                       ),
                     ),
                   );
@@ -750,9 +964,9 @@ class _MainDashboardState extends State<MainDashboard> {
                     _finalResults!.isEmpty ||
                     _isUnsupportedImage) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                       content: Text(
-                        'لا توجد نتائج تشخيص صالحة لحفظها.',
+                        AppStrings.t('no_valid_results'),
                       ),
                     ),
                   );
@@ -763,8 +977,8 @@ class _MainDashboardState extends State<MainDashboard> {
                 // التأكد من وجود رقم المريض
                 if (numController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Please enter patient ID'),
+                    SnackBar(
+                      content: Text(AppStrings.t('enter_patient_id')),
                     ),
                   );
 
@@ -788,6 +1002,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
                   // 2. إرسال PDF وصورة الأشعة إلى السيرفر
                   final success = await SendDiagnosis().addDiagnosi(
+                    // ignore: use_build_context_synchronously
                     context,
                     numController.text.trim(),
                     DateTime.now().toString(),
@@ -802,23 +1017,26 @@ class _MainDashboardState extends State<MainDashboard> {
                       numController.clear();
                     });
 
+                    // ignore: use_build_context_synchronously
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
+                      SnackBar(
                         content: Text(
-                          'تم حفظ التقرير والبيانات بنجاح',
+                          AppStrings.t('diagnosis_saved'),
                         ),
                       ),
                     );
                   }
                 } catch (e) {
+                  // ignore: avoid_print
                   print("Save diagnosis error: $e");
 
                   if (!mounted) return;
 
+                  // ignore: use_build_context_synchronously
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        'حدث خطأ أثناء حفظ التشخيص: $e',
+                        AppStrings.t('diagnosis_save_failed', params: {'error': e}),
                       ),
                     ),
                   );
@@ -833,7 +1051,7 @@ class _MainDashboardState extends State<MainDashboard> {
                 });
               },
 
-              text: "ادخل الرقم الوطني",
+              text: AppStrings.t('patient_id_prompt'),
             ),
         ],
       ),
@@ -928,7 +1146,7 @@ class _MainDashboardState extends State<MainDashboard> {
                     ),
 
                     Text(
-                      sectionstext[index],
+                      AppStrings.modelLabel(sectionstext[index]),
                       style: const TextStyle(
                         color: Colors.black,
                       ),
@@ -969,7 +1187,7 @@ class _MainDashboardState extends State<MainDashboard> {
         ),
 
         child: _selectedImage == null
-            ? const Column(
+            ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
@@ -981,7 +1199,7 @@ class _MainDashboardState extends State<MainDashboard> {
                   SizedBox(height: 16),
 
                   Text(
-                    "انقر لاختيار صورة الأشعة",
+                    AppStrings.t('choose_xray'),
                     style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 18,
@@ -991,7 +1209,7 @@ class _MainDashboardState extends State<MainDashboard> {
                   SizedBox(height: 8),
 
                   Text(
-                    "يدعم صيغ JPG, PNG",
+                    AppStrings.t('supported_formats'),
                     style: TextStyle(
                       color: AppColors.textSecondary,
                     ),
@@ -1024,8 +1242,8 @@ class _MainDashboardState extends State<MainDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "حالة التحليل",
+          Text(
+            AppStrings.t('analysis_status'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: AppColors.textPrimary,
@@ -1086,6 +1304,13 @@ class _MainDashboardState extends State<MainDashboard> {
   // ============================================================
 
   Widget _buildResultsPanel() {
+    return ValueListenableBuilder<int>(
+      valueListenable: AppPreferences.revision,
+      builder: (context, revision, child) => _buildResultsPanelContent(),
+    );
+  }
+
+  Widget _buildResultsPanelContent() {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -1097,7 +1322,7 @@ class _MainDashboardState extends State<MainDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.analytics_outlined,
@@ -1107,7 +1332,7 @@ class _MainDashboardState extends State<MainDashboard> {
               SizedBox(width: 8),
 
               Text(
-                "التقرير التشخيصي (AI)",
+                AppStrings.t('diagnostic_report'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -1124,10 +1349,10 @@ class _MainDashboardState extends State<MainDashboard> {
 
           // الحالة الابتدائية
           if (_currentStep == ProcessStep.idle)
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Text(
-                  "لا توجد نتائج حالياً.",
+                  AppStrings.t('no_results'),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                   ),
@@ -1141,7 +1366,7 @@ class _MainDashboardState extends State<MainDashboard> {
               child: Center(
                 child: SingleChildScrollView(
                   child: SelectableText(
-                    "فشل التحليل. التفاصيل:\n\n$_statusMessage",
+                    AppStrings.t('analysis_error_details', params: {'details': _statusMessage}),
                     textAlign: TextAlign.center,
                     style: const TextStyle(
                       color: Colors.redAccent,
@@ -1155,7 +1380,7 @@ class _MainDashboardState extends State<MainDashboard> {
           // حالة الصورة غير المدعومة
           if (_currentStep == ProcessStep.complete &&
               _isUnsupportedImage)
-            const Expanded(
+            Expanded(
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1169,7 +1394,7 @@ class _MainDashboardState extends State<MainDashboard> {
                     SizedBox(height: 20),
 
                     Text(
-                      "صورة غير مدعومة",
+                      AppStrings.t('unsupported_image'),
                       style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 22,
@@ -1180,8 +1405,7 @@ class _MainDashboardState extends State<MainDashboard> {
                     SizedBox(height: 12),
 
                     Text(
-                      "يرجى اختيار صورة أشعة من الأنواع "
-                      "الطبية المدعومة.",
+                      AppStrings.t('unsupported_image_description'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.textSecondary,
@@ -1199,8 +1423,8 @@ class _MainDashboardState extends State<MainDashboard> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  "نوع الأشعة المكتشف:",
+                Text(
+                  AppStrings.t('detected_image_type'),
                   style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 14,
@@ -1223,8 +1447,10 @@ class _MainDashboardState extends State<MainDashboard> {
                   ),
 
                   child: Text(
-                    "${_routerResult!.label} "
-                    "(ثقة: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%)",
+                    AppPreferences.showModelScores
+                        ? "${AppStrings.modelLabel(_routerResult!.label)} "
+                            "(${AppStrings.t('confidence_label')}: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%)"
+                        : AppStrings.modelLabel(_routerResult!.label),
                     style: const TextStyle(
                       color: AppColors.cyanAccent,
                       fontWeight: FontWeight.bold,
@@ -1242,8 +1468,8 @@ class _MainDashboardState extends State<MainDashboard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    "أفضل 3 احتمالات تشخيصية:",
+                  Text(
+                    AppStrings.t('top_predictions'),
                     style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 14,
@@ -1272,33 +1498,35 @@ class _MainDashboardState extends State<MainDashboard> {
                                     MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
-                                    result.label,
+                                    AppStrings.modelLabel(result.label),
                                     style: const TextStyle(
                                       color: AppColors.textPrimary,
                                       fontWeight: FontWeight.bold,
                                     ),
                                   ),
 
-                                  Text(
-                                    "${(result.confidence * 100).toStringAsFixed(1)}%",
-                                    style: const TextStyle(
-                                      color: AppColors.textSecondary,
+                                  if (AppPreferences.showModelScores)
+                                    Text(
+                                      "${(result.confidence * 100).toStringAsFixed(1)}%",
+                                      style: const TextStyle(
+                                        color: AppColors.textSecondary,
+                                      ),
                                     ),
-                                  ),
                                 ],
                               ),
 
-                              const SizedBox(height: 8),
-
-                              LinearProgressIndicator(
-                                value: result.confidence,
-                                backgroundColor: AppColors.navyDark,
-                                color: index == 0
-                                    ? AppColors.cyanAccent
-                                    : Colors.white38,
-                                minHeight: 12,
-                                borderRadius: BorderRadius.circular(6),
-                              ),
+                              if (AppPreferences.showModelScores) ...[
+                                const SizedBox(height: 8),
+                                LinearProgressIndicator(
+                                  value: result.confidence.clamp(0.0, 1.0),
+                                  backgroundColor: AppColors.navyDark,
+                                  color: index == 0
+                                      ? AppColors.cyanAccent
+                                      : Colors.white38,
+                                  minHeight: 12,
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ],
                             ],
                           ),
                         );
@@ -1314,13 +1542,56 @@ class _MainDashboardState extends State<MainDashboard> {
               _currentStep != ProcessStep.error &&
               !_isUnsupportedImage &&
               _currentStep != ProcessStep.complete)
-            const Expanded(
+            Expanded(
               child: Center(
                 child: CircularProgressIndicator(
                   color: AppColors.cyanAccent,
                 ),
               ),
             ),
+
+
+          // Grad-CAM is available for a completed supported specialist diagnosis.
+          if (_aiService.currentSpecialistName != null &&
+              _routerResult?.label.trim().toLowerCase() != 'other' &&
+              _finalResults != null &&
+              _finalResults!.isNotEmpty &&
+              _currentStep == ProcessStep.complete) ...[
+            const Divider(color: Colors.white24, height: 24),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: _isGeneratingGradCam || _lastInputTensor == null
+                    ? null
+                    : _showGradCam,
+                icon: _isGeneratingGradCam
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(Icons.local_fire_department_outlined),
+                label: Text(
+                  _isGeneratingGradCam
+                      ? AppStrings.t('generating_gradcam')
+                      : AppStrings.t('show_gradcam'),
+                ),
+              ),
+            ),
+            if (_gradCamError != null) ...[
+              const SizedBox(height: 8),
+              SelectableText(
+                _gradCamError!,
+                style: const TextStyle(
+                  color: Colors.orangeAccent,
+                  fontSize: 11,
+                ),
+              ),
+            ],
+          ],
 
           // زر الطباعة: يظهر فقط عند وجود نتائج فعلية
           if (_finalResults != null &&
@@ -1340,8 +1611,8 @@ class _MainDashboardState extends State<MainDashboard> {
                   });
                 },
 
-                child: const Text(
-                  "Print",
+                child: Text(
+                  AppStrings.t('save_pdf'),
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
