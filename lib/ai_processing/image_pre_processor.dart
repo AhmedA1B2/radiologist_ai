@@ -98,13 +98,17 @@ class ImagePreProcessor {
             final luminance =
                 (0.299 * pixel.r + 0.587 * pixel.g + 0.114 * pixel.b)
                     .round()
-                    .clamp(0, 255);
+                    .clamp(0, 255)
+                    .toInt();
             histogram[luminance]++;
           }
         }
 
         final maximumCount =
-            (clipLimit * pixelCount / histogramSize).round().clamp(1, pixelCount);
+            (clipLimit * pixelCount / histogramSize)
+                .round()
+                .clamp(1, pixelCount)
+                .toInt();
         var excess = 0;
 
         for (var i = 0; i < histogramSize; i++) {
@@ -140,7 +144,8 @@ class ImagePreProcessor {
               ? i
               : (((cumulative - firstNonZero) * 255 / denominator)
                     .round()
-                    .clamp(0, 255));
+                    .clamp(0, 255)
+                    .toInt());
         }
       }
     }
@@ -156,16 +161,16 @@ class ImagePreProcessor {
     for (var y = 0; y < source.height; y++) {
       final gridY = y / tileHeight - 0.5;
       final rawY0 = gridY.floor();
-      final fractionY = (gridY - rawY0).clamp(0.0, 1.0);
-      final y0 = rawY0.clamp(0, tilesY - 1);
-      final y1 = (rawY0 + 1).clamp(0, tilesY - 1);
+      final fractionY = (gridY - rawY0).clamp(0.0, 1.0).toDouble();
+      final y0 = rawY0.clamp(0, tilesY - 1).toInt();
+      final y1 = (rawY0 + 1).clamp(0, tilesY - 1).toInt();
 
       for (var x = 0; x < source.width; x++) {
         final gridX = x / tileWidth - 0.5;
         final rawX0 = gridX.floor();
-        final fractionX = (gridX - rawX0).clamp(0.0, 1.0);
-        final x0 = rawX0.clamp(0, tilesX - 1);
-        final x1 = (rawX0 + 1).clamp(0, tilesX - 1);
+        final fractionX = (gridX - rawX0).clamp(0.0, 1.0).toDouble();
+        final x0 = rawX0.clamp(0, tilesX - 1).toInt();
+        final x1 = (rawX0 + 1).clamp(0, tilesX - 1).toInt();
 
         final pixel = source.getPixel(x, y);
         final red = pixel.r.toDouble();
@@ -174,7 +179,8 @@ class ImagePreProcessor {
         final luminance =
             (0.299 * red + 0.587 * green + 0.114 * blue)
                 .round()
-                .clamp(0, 255);
+                .clamp(0, 255)
+                .toInt();
 
         final topLeft = tileLuts[y0][x0][luminance];
         final topRight = tileLuts[y0][x1][luminance];
@@ -188,7 +194,8 @@ class ImagePreProcessor {
         final enhancedLuminance =
             (top * (1 - fractionY) + bottom * fractionY)
                 .round()
-                .clamp(0, 255);
+                .clamp(0, 255)
+                .toInt();
 
         final scale = luminance == 0 ? 0.0 : enhancedLuminance / luminance;
         output.setPixelRgb(
