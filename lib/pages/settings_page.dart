@@ -298,6 +298,27 @@ class _SettingsPageState extends State<SettingsPage> {
                         _buildLanguageSelector(),
                         const SizedBox(height: 24),
                         _buildSectionTitle(
+                          icon: Icons.auto_awesome_outlined,
+                          title: AppStrings.t('settings_image_enhancement'),
+                          subtitle: AppStrings.t('settings_image_enhancement_sub'),
+                        ),
+                        const SizedBox(height: 12),
+                        _buildSettingTile(
+                          icon: Icons.high_quality_outlined,
+                          title: AppStrings.t('enhance_xray_title'),
+                          description: AppStrings.t('enhance_xray_description'),
+                          value: AppPreferences.enhanceXrayImages,
+                          onChanged: _saving
+                              ? null
+                              : (value) => _saveSetting(
+                                  previousValue: AppPreferences.enhanceXrayImages,
+                                  newValue: value,
+                                  updateValue: (next) =>
+                                      AppPreferences.enhanceXrayImages = next,
+                                ),
+                        ),
+                        const SizedBox(height: 24),
+                        _buildSectionTitle(
                           icon: Icons.picture_as_pdf_outlined,
                           title: AppStrings.t('settings_reports'),
                           subtitle: AppStrings.t('settings_reports_sub'),

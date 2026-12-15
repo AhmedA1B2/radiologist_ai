@@ -8,6 +8,7 @@ class AppPreferences {
   AppPreferences._();
 
   static String languageCode = 'ar';
+  static bool enhanceXrayImages = false;
   static bool includeXrayImageInPdf = true;
   static bool includeGradCamInPdf = false;
   static bool showModelScores = true;
@@ -78,6 +79,10 @@ class AppPreferences {
       final savedLanguage = decoded['languageCode'];
       languageCode = savedLanguage == 'en' ? 'en' : 'ar';
 
+      enhanceXrayImages = decoded['enhanceXrayImages'] is bool
+          ? decoded['enhanceXrayImages'] as bool
+          : false;
+
       includeXrayImageInPdf = decoded['includeXrayImageInPdf'] is bool
           ? decoded['includeXrayImageInPdf'] as bool
           : true;
@@ -107,6 +112,7 @@ class AppPreferences {
     notifyChanged();
     final encoded = const JsonEncoder.withIndent('  ').convert({
       'languageCode': languageCode,
+      'enhanceXrayImages': enhanceXrayImages,
       'includeXrayImageInPdf': includeXrayImageInPdf,
       'includeGradCamInPdf': includeGradCamInPdf,
       'showModelScores': showModelScores,
@@ -130,6 +136,7 @@ class AppPreferences {
 
   static void _restoreDefaultsInMemory() {
     languageCode = 'ar';
+    enhanceXrayImages = false;
     includeXrayImageInPdf = true;
     includeGradCamInPdf = false;
     showModelScores = true;
