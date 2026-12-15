@@ -6,6 +6,7 @@ import 'dart:io';
 class AppPreferences {
   AppPreferences._();
 
+  static bool enhanceXrayImages = false;
   static bool includeXrayImageInPdf = true;
   static bool showModelScores = true;
   static bool confirmBeforeDelete = true;
@@ -51,6 +52,9 @@ class AppPreferences {
       final decoded = jsonDecode(await file.readAsString());
       if (decoded is! Map) return;
 
+      enhanceXrayImages = decoded['enhanceXrayImages'] is bool
+          ? decoded['enhanceXrayImages'] as bool
+          : false;
       includeXrayImageInPdf = decoded['includeXrayImageInPdf'] is bool
           ? decoded['includeXrayImageInPdf'] as bool
           : true;
@@ -70,6 +74,7 @@ class AppPreferences {
       final file = await _settingsFile();
       await file.writeAsString(
         const JsonEncoder.withIndent('  ').convert({
+          'enhanceXrayImages': enhanceXrayImages,
           'includeXrayImageInPdf': includeXrayImageInPdf,
           'showModelScores': showModelScores,
           'confirmBeforeDelete': confirmBeforeDelete,
@@ -82,6 +87,7 @@ class AppPreferences {
   }
 
   static Future<void> reset() async {
+    enhanceXrayImages = false;
     includeXrayImageInPdf = true;
     showModelScores = true;
     confirmBeforeDelete = true;
