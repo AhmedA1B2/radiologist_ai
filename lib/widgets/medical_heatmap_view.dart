@@ -7,10 +7,7 @@ import 'package:radiologist_ai/core/app_strings.dart';
 class MedicalHeatmapView extends StatefulWidget {
   final GradCamResult result;
 
-  const MedicalHeatmapView({
-    super.key,
-    required this.result,
-  });
+  const MedicalHeatmapView({super.key, required this.result});
 
   @override
   State<MedicalHeatmapView> createState() => _MedicalHeatmapViewState();
@@ -25,8 +22,11 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
     final result = widget.result;
 
     return Scaffold(
+      backgroundColor: Color(0xFF2A2A2A),
       appBar: AppBar(
-        title: Text('${AppStrings.t('heatmap_title')} — ${AppStrings.modelLabel(result.specialistModelName.replaceAll('_model', ''))} Grad-CAM'),
+        title: Text(
+          '${AppStrings.t('heatmap_title')} — ${AppStrings.modelLabel(result.specialistModelName.replaceAll('_model', ''))} Grad-CAM',
+        ),
         actions: [
           Padding(
             padding: const EdgeInsetsDirectional.only(end: 16),
@@ -64,7 +64,8 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                               ),
                               _InfoValue(
                                 title: AppStrings.t('heatmap_keras_confidence'),
-                                value: (result.confidence * 100).toStringAsFixed(2) + '%',
+                                value:
+                                    '${(result.confidence * 100).toStringAsFixed(2)}%',
                               ),
                               _InfoValue(
                                 title: AppStrings.t('heatmap_layer'),
@@ -72,7 +73,8 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                               ),
                               _InfoValue(
                                 title: AppStrings.t('heatmap_difference'),
-                                value: result.maxAbsProbabilityDifference.toStringAsFixed(5),
+                                value: result.maxAbsProbabilityDifference
+                                    .toStringAsFixed(5),
                               ),
                               _InfoValue(
                                 title: AppStrings.t('heatmap_shape'),
@@ -127,8 +129,10 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                           Image.file(
                                             File(result.modelInputPath),
                                             fit: BoxFit.contain,
-                                            errorBuilder: (_, error, __) =>
-                                                _ImageError(message: error.toString()),
+                                            errorBuilder: (_, error, _) =>
+                                                _ImageError(
+                                                  message: error.toString(),
+                                                ),
                                           ),
                                           if (_showHeatmap)
                                             Opacity(
@@ -136,8 +140,10 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                               child: Image.file(
                                                 File(result.heatmapPath),
                                                 fit: BoxFit.contain,
-                                                errorBuilder: (_, error, __) =>
-                                                    _ImageError(message: error.toString()),
+                                                errorBuilder: (_, error, _) =>
+                                                    _ImageError(
+                                                      message: error.toString(),
+                                                    ),
                                               ),
                                             ),
                                         ],
@@ -157,7 +163,9 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                         min: 0,
                                         max: 1,
                                         divisions: 20,
-                                        label: (_opacity * 100).round().toString() + '%',
+                                        label:
+                                            '${(_opacity * 100)
+                                                .round()}%',
                                         onChanged: (value) {
                                           setState(() => _opacity = value);
                                         },
@@ -166,7 +174,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                     SizedBox(
                                       width: 48,
                                       child: Text(
-                                        (_opacity * 100).round().toString() + '%',
+                                        '${(_opacity * 100).round()}%',
                                         textAlign: TextAlign.end,
                                       ),
                                     ),
@@ -179,13 +187,21 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        AppStrings.t('heatmap_mean_difference', params: {'value': result.meanAbsProbabilityDifference.toStringAsFixed(5)}),
+                        AppStrings.t(
+                          'heatmap_mean_difference',
+                          params: {
+                            'value': result.meanAbsProbabilityDifference
+                                .toStringAsFixed(5),
+                          },
+                        ),
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       const SizedBox(height: 12),
                       Card(
-                        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest,
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Text(
