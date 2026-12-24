@@ -584,14 +584,18 @@ class AboutPage extends StatelessWidget {
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Colors.white, Color(0xFFF7FBFE)],
+      ),
+      borderRadius: BorderRadius.circular(19),
+      border: Border.all(color: const Color(0xFFDCE6EF)),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.025),
-          blurRadius: 13,
-          offset: const Offset(0, 5),
+          color: const Color(0xFF18344D).withOpacity(0.055),
+          blurRadius: 20,
+          offset: const Offset(0, 7),
         ),
       ],
     );
