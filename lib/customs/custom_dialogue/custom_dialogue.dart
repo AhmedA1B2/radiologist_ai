@@ -56,6 +56,12 @@ class _CustomDialogueState extends State<CustomDialogue> {
               padding: const EdgeInsets.all(8.0),
               child: Card(
                 color: AppColors.navyDark,
+                elevation: 22,
+                shadowColor: const Color(0xFF10263D).withOpacity(0.18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  side: BorderSide(color: AppColors.cyanAccent.withOpacity(0.18)),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -117,7 +123,7 @@ class _CustomDialogueState extends State<CustomDialogue> {
                             onPressed: widget.onPressediconOk,
                             icon: Icon(
                               widget.iconOk,
-                              color: AppColors.slateGrey,
+                              color: AppColors.cyanAccentDark,
                               size: 48,
                             ),
                           ),
@@ -127,7 +133,7 @@ class _CustomDialogueState extends State<CustomDialogue> {
                             onPressed: widget.onPressediconNo,
                             icon: Icon(
                               widget.iconNo,
-                              color: AppColors.slateGrey,
+                              color: AppColors.red,
                               size: 48,
                             ),
                           ),
