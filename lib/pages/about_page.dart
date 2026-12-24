@@ -128,8 +128,8 @@ class AboutPage extends StatelessWidget {
                           child: Text(
                             AppStrings.t('about_footer'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
+                            style: const TextStyle(
+                              color: Color(0xFF718398),
                               fontSize: 12,
                             ),
                           ),
