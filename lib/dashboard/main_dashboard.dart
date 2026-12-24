@@ -1207,13 +1207,22 @@ class _MainDashboardState extends State<MainDashboard> {
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.cloud_upload_outlined,
-                    size: 80,
-                    color: AppColors.textSecondary,
+                  Container(
+                    width: 104,
+                    height: 104,
+                    decoration: BoxDecoration(
+                      color: AppColors.cyanAccent.withOpacity(0.12),
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: AppColors.cyanAccent.withOpacity(0.23)),
+                    ),
+                    child: const Icon(
+                      Icons.cloud_upload_rounded,
+                      size: 54,
+                      color: AppColors.cyanAccent,
+                    ),
                   ),
 
-                  SizedBox(height: 16),
+                  const SizedBox(height: 20),
 
                   Text(
                     AppStrings.t('choose_xray'),
@@ -1271,15 +1280,40 @@ class _MainDashboardState extends State<MainDashboard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppStrings.t('analysis_status'),
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: AppColors.cyanAccent.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.radar_rounded, color: AppColors.cyanAccent, size: 19),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Text(
+                  AppStrings.t('analysis_status'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: AppColors.cyanAccent,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ],
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
 
           Text(
             _statusMessage,
@@ -1298,8 +1332,8 @@ class _MainDashboardState extends State<MainDashboard> {
             color: _isUnsupportedImage
                 ? Colors.orangeAccent
                 : AppColors.cyanAccent,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
+            minHeight: 9,
+            borderRadius: BorderRadius.circular(8),
           ),
         ],
       ),
@@ -1364,12 +1398,21 @@ class _MainDashboardState extends State<MainDashboard> {
         children: [
           Row(
             children: [
-              Icon(
-                Icons.analytics_outlined,
-                color: AppColors.cyanAccent,
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.cyanAccent.withOpacity(0.14),
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: const Icon(
+                  Icons.analytics_rounded,
+                  color: AppColors.cyanAccent,
+                  size: 22,
+                ),
               ),
 
-              SizedBox(width: 8),
+              const SizedBox(width: 12),
 
               Text(
                 AppStrings.t('diagnostic_report'),
