@@ -891,14 +891,20 @@ class _MainDashboardState extends State<MainDashboard> {
               Expanded(
                 flex: 7,
                 child: Container(
-                  color: AppColors.navyDark,
-                  padding: const EdgeInsets.all(32),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFF8FBFE), Color(0xFFEAF2F8)],
+                    ),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Header(),
 
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 26),
 
                       Expanded(
                         child: Row(
@@ -922,7 +928,7 @@ class _MainDashboardState extends State<MainDashboard> {
                               ),
                             ),
 
-                            const SizedBox(width: 32),
+                            const SizedBox(width: 24),
 
                             // منطقة النتائج
                             Expanded(
