@@ -1705,4 +1705,30 @@ class _MainDashboardState extends State<MainDashboard> {
     );
   }
 }
+
+class _UploadFormatTag extends StatelessWidget {
+  const _UploadFormatTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF4F7),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: const Color(0xFFD7E8ED)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Color(0xFF607D8B),
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
+      ),
+    );
+  }
 }
