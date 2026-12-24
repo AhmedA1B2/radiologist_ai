@@ -886,53 +886,60 @@ class _MainDashboardState extends State<MainDashboard> {
         children: [
           Row(
             children: [
-              Sidebar(),
-
+              const Sidebar(),
               Expanded(
-                flex: 7,
-                child: Container(
-                  color: AppColors.navyDark,
-                  padding: const EdgeInsets.all(32),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Header(),
-
-                      const SizedBox(height: 32),
-
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                child: Directionality(
+                  textDirection: AppStrings.isArabic
+                      ? TextDirection.rtl
+                      : TextDirection.ltr,
+                  child: SafeArea(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final compact = constraints.maxWidth < 1000;
+                        final analysisColumn = Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // منطقة الصورة والتتبع
-                            Expanded(
-                              flex: 1,
-                              child: Column(
-                                children: [
-                                  _buildDragDropZone(),
+                            _buildDragDropZone(),
+                            const SizedBox(height: 20),
+                            _buildProgressTracker(),
+                            const SizedBox(height: 20),
+                            _buildFeet(),
+                          ],
+                        );
 
-                                  const SizedBox(height: 24),
-
-                                  _buildProgressTracker(),
-
-                                  const SizedBox(height: 24),
-
-                                  _buildFeet(),
-                                ],
+                        return Container(
+                          color: const Color(0xFFF3F7FB),
+                          child: SingleChildScrollView(
+                            padding: const EdgeInsets.all(26),
+                            child: Center(
+                              child: ConstrainedBox(
+                                constraints: const BoxConstraints(maxWidth: 1500),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    const Header(),
+                                    const SizedBox(height: 26),
+                                    if (compact) ...[
+                                      analysisColumn,
+                                      const SizedBox(height: 20),
+                                      _buildResultsPanel(),
+                                    ] else
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Expanded(flex: 6, child: analysisColumn),
+                                          const SizedBox(width: 22),
+                                          Expanded(flex: 5, child: _buildResultsPanel()),
+                                        ],
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
-
-                            const SizedBox(width: 32),
-
-                            // منطقة النتائج
-                            Expanded(
-                              flex: 1,
-                              child: _buildResultsPanel(),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -1063,100 +1070,146 @@ class _MainDashboardState extends State<MainDashboard> {
   // ============================================================
 
   Widget _buildFeet() {
-    final List<String> sectionstext = [
-      'brian',
-      'chest',
-      'teeth',
-      'knee',
-      'liver',
-      'other',
-      'hand',
-      'elbow',
-      'finger',
-      'forearm',
-      'humerus',
-      'shoulder',
-      'wrist',
+    const sectionstext = [
+      'brain', 'chest', 'teeth', 'knee', 'liver', 'other',
+      'hand', 'elbow', 'finger', 'forearm', 'humerus', 'shoulder', 'wrist',
+    ];
+    const sectionsimg = [
+      'assets/imgs/brain.png', 'assets/imgs/chest.png', 'assets/imgs/tooth.png',
+      'assets/imgs/knee.png', 'assets/imgs/liver.png', 'assets/imgs/other.png',
+      'assets/imgs/hand.png', 'assets/imgs/elbow.png', 'assets/imgs/finger.png',
+      'assets/imgs/forearm.png', 'assets/imgs/humerus.png',
+      'assets/imgs/shoulder.png', 'assets/imgs/wrist.png',
     ];
 
-    final List<String> sectionsimg = [
-      'assets/imgs/brain.png',
-      'assets/imgs/chest.png',
-      'assets/imgs/tooth.png',
-      'assets/imgs/knee.png',
-      'assets/imgs/liver.png',
-      'assets/imgs/other.png',
-      'assets/imgs/hand.png',
-      'assets/imgs/elbow.png',
-      'assets/imgs/finger.png',
-      'assets/imgs/forearm.png',
-      'assets/imgs/humerus.png',
-      'assets/imgs/shoulder.png',
-      'assets/imgs/wrist.png',
-    ];
-
-    return Expanded(
-      flex: 2,
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.slateGrey,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: SingleChildScrollView(
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2EAF0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF18364D).withOpacity(0.045),
+            blurRadius: 18,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F7F8),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.grid_view_rounded,
+                    color: Color(0xFF087F91), size: 21),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppStrings.t('about_categories_heading'),
+                      style: const TextStyle(
+                        color: Color(0xFF17324A),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      AppStrings.t('about_categories_note'),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Color(0xFF8295A5),
+                        fontSize: 10,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF0F5F8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  sectionstext.length.toString(),
+                  style: const TextStyle(
+                    color: Color(0xFF60788A),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Wrap(
+            spacing: 9,
+            runSpacing: 9,
             children: List.generate(sectionstext.length, (index) {
-              final bool isSelected =
-                  _routerResult != null &&
+              final isSelected = _routerResult != null &&
                   _routerResult!.label.toLowerCase() ==
                       sectionstext[index].toLowerCase();
 
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
-                ),
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? AppColors.cyanAccent
-                      : Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+                      ? const Color(0xFFE1F6F7)
+                      : const Color(0xFFF6F9FB),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isSelected
+                        ? const Color(0xFF6BCBD2)
+                        : const Color(0xFFE8EEF2),
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
                   children: [
-                    Text(
-                      "${index + 1}",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
-
                     SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: Image.asset(
-                        sectionsimg[index],
-                        fit: BoxFit.contain,
-                      ),
+                      width: 25,
+                      height: 25,
+                      child: Image.asset(sectionsimg[index], fit: BoxFit.contain),
                     ),
-
+                    const SizedBox(width: 8),
                     Text(
                       AppStrings.modelLabel(sectionstext[index]),
-                      style: const TextStyle(
-                        color: Colors.black,
+                      style: TextStyle(
+                        color: isSelected
+                            ? const Color(0xFF087F91)
+                            : const Color(0xFF50697D),
+                        fontSize: 11,
+                        fontWeight: isSelected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                       ),
                     ),
+                    if (isSelected) ...[
+                      const SizedBox(width: 6),
+                      const Icon(Icons.check_circle_rounded,
+                          color: Color(0xFF0A9BA8), size: 14),
+                    ],
                   ],
                 ),
               );
             }),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1166,64 +1219,182 @@ class _MainDashboardState extends State<MainDashboard> {
   // ============================================================
 
   Widget _buildDragDropZone() {
-    final bool isProcessing =
-        _currentStep == ProcessStep.routing ||
+    final isProcessing = _currentStep == ProcessStep.routing ||
         _currentStep == ProcessStep.diagnosing ||
         _currentStep == ProcessStep.loadingSpecialist;
 
-    return GestureDetector(
-      onTap: isProcessing ? null : _pickAndProcessImage,
-
-      child: Container(
-        height: 350,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.slateGrey,
-          border: Border.all(
-            color: AppColors.cyanAccent.withOpacity(0.5),
-            width: 2,
-          ),
-          borderRadius: BorderRadius.circular(16),
-        ),
-
-        child: _selectedImage == null
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.cloud_upload_outlined,
-                    size: 80,
-                    color: AppColors.textSecondary,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 3, bottom: 11),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  AppStrings.t('choose_xray'),
+                  style: const TextStyle(
+                    color: Color(0xFF17324A),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
                   ),
-
-                  SizedBox(height: 16),
-
-                  Text(
-                    AppStrings.t('choose_xray'),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                    ),
-                  ),
-
-                  SizedBox(height: 8),
-
-                  Text(
-                    AppStrings.t('supported_formats'),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              )
-            : ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Image.file(
-                  _selectedImage!,
-                  fit: BoxFit.cover,
                 ),
               ),
-      ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEAF6F8),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  AppStrings.t('supported_formats'),
+                  style: const TextStyle(
+                    color: Color(0xFF087F91),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: isProcessing ? null : _pickAndProcessImage,
+            borderRadius: BorderRadius.circular(22),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              height: 310,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Colors.white, Color(0xFFF0F9FA)],
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: isProcessing
+                      ? const Color(0xFFB7D6DE)
+                      : const Color(0xFF91CDD4),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1B5669).withOpacity(0.055),
+                    blurRadius: 22,
+                    offset: const Offset(0, 9),
+                  ),
+                ],
+              ),
+              child: _selectedImage == null
+                  ? Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 82,
+                          height: 82,
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFDDF5F5), Color(0xFFEAF1FA)],
+                            ),
+                            borderRadius: BorderRadius.circular(25),
+                          ),
+                          child: Icon(
+                            isProcessing
+                                ? Icons.hourglass_top_rounded
+                                : Icons.cloud_upload_rounded,
+                            size: 43,
+                            color: const Color(0xFF087F91),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        Text(
+                          isProcessing
+                              ? AppStrings.t('analysis_processing')
+                              : AppStrings.t('choose_xray'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFF17324A),
+                            fontSize: 17,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Text(
+                          AppStrings.t('supported_formats'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Color(0xFF8195A5),
+                            fontSize: 12,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        const Wrap(
+                          spacing: 8,
+                          children: [
+                            _UploadFormatTag(label: 'JPG'),
+                            _UploadFormatTag(label: 'JPEG'),
+                            _UploadFormatTag(label: 'PNG'),
+                          ],
+                        ),
+                      ],
+                    )
+                  : ClipRRect(
+                      borderRadius: BorderRadius.circular(21),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Image.file(_selectedImage!, fit: BoxFit.contain),
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 13),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    const Color(0xFF102B43).withOpacity(0.88),
+                                  ],
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.check_circle_rounded,
+                                      color: Color(0xFF6CE0CF), size: 18),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      _selectedImage!.path
+                                          .split(Platform.pathSeparator)
+                                          .last,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  const Icon(Icons.swap_horiz_rounded,
+                                      color: Colors.white, size: 19),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1232,45 +1403,142 @@ class _MainDashboardState extends State<MainDashboard> {
   // ============================================================
 
   Widget _buildProgressTracker() {
+    final progress = _getProgressBarValue();
+    final stages = [
+      AppStrings.t('workflow_step1_title'),
+      AppStrings.t('workflow_step2_title'),
+      AppStrings.t('workflow_step3_title'),
+    ];
+
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2EAF0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF18364D).withOpacity(0.04),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppStrings.t('analysis_status'),
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
+          Row(
+            children: [
+              const Icon(Icons.monitor_heart_outlined,
+                  color: Color(0xFF087F91), size: 21),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  AppStrings.t('analysis_status'),
+                  style: const TextStyle(
+                    color: Color(0xFF17324A),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+              Text(
+                (progress * 100).toInt().toString() + '%',
+                style: const TextStyle(
+                  color: Color(0xFF087F91),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 15),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              backgroundColor: const Color(0xFFEDF2F5),
+              color: _isUnsupportedImage
+                  ? const Color(0xFFE5A23B)
+                  : const Color(0xFF0A9BA8),
             ),
           ),
-
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 15),
           Text(
             _statusMessage,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: _isUnsupportedImage
-                  ? Colors.orangeAccent
-                  : AppColors.cyanAccent,
+                  ? const Color(0xFFB7791F)
+                  : const Color(0xFF61798B),
+              fontSize: 12,
+              height: 1.6,
             ),
           ),
+          const SizedBox(height: 17),
+          Row(
+            children: List.generate(stages.length, (index) {
+              final threshold = (index + 1) / stages.length;
+              final complete = progress >= threshold;
+              final active = !complete &&
+                  progress > index / stages.length &&
+                  progress < threshold;
 
-          const SizedBox(height: 16),
-
-          LinearProgressIndicator(
-            value: _getProgressBarValue(),
-            backgroundColor: AppColors.navyDark,
-            color: _isUnsupportedImage
-                ? Colors.orangeAccent
-                : AppColors.cyanAccent,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
+              return Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 25,
+                      height: 25,
+                      decoration: BoxDecoration(
+                        color: complete || active
+                            ? const Color(0xFFE0F5F5)
+                            : const Color(0xFFF0F3F6),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: complete || active
+                              ? const Color(0xFF8DD5D8)
+                              : const Color(0xFFE1E8ED),
+                        ),
+                      ),
+                      child: Icon(
+                        complete ? Icons.check_rounded : Icons.circle,
+                        size: complete ? 15 : 7,
+                        color: complete || active
+                            ? const Color(0xFF087F91)
+                            : const Color(0xFFB6C4CE),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        stages[index],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: complete || active
+                              ? const Color(0xFF36566C)
+                              : const Color(0xFF9AABB7),
+                          fontSize: 10,
+                          fontWeight: complete || active
+                              ? FontWeight.w700
+                              : FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (index != stages.length - 1)
+                      Container(
+                        width: 13,
+                        height: 1,
+                        color: const Color(0xFFD9E3E9),
+                        margin: const EdgeInsets.symmetric(horizontal: 5),
+                      ),
+                  ],
+                ),
+              );
+            }),
           ),
         ],
       ),
@@ -1311,259 +1579,415 @@ class _MainDashboardState extends State<MainDashboard> {
   }
 
   Widget _buildResultsPanelContent() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
-      ),
+    final hasResults = _finalResults != null && _finalResults!.isNotEmpty;
 
+    return Container(
+      width: double.infinity,
+      constraints: const BoxConstraints(minHeight: 620),
+      padding: const EdgeInsets.all(23),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE2EAF0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF18364D).withOpacity(0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.analytics_outlined,
-                color: AppColors.cyanAccent,
-              ),
-
-              SizedBox(width: 8),
-
-              Text(
-                AppStrings.t('diagnostic_report'),
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE7F7F8),
+                  borderRadius: BorderRadius.circular(13),
                 ),
+                child: const Icon(Icons.analytics_rounded,
+                    color: Color(0xFF087F91), size: 23),
               ),
-            ],
-          ),
-
-          const Divider(
-            color: Colors.white24,
-            height: 32,
-          ),
-
-          // الحالة الابتدائية
-          if (_currentStep == ProcessStep.idle)
-            Expanded(
-              child: Center(
-                child: Text(
-                  AppStrings.t('no_results'),
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-
-          // حالة الخطأ الحقيقي فقط
-          if (_currentStep == ProcessStep.error)
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  child: SelectableText(
-                    AppStrings.t('analysis_error_details', params: {'details': _statusMessage}),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-          // حالة الصورة غير المدعومة
-          if (_currentStep == ProcessStep.complete &&
-              _isUnsupportedImage)
-            Expanded(
-              child: Center(
+              const SizedBox(width: 12),
+              Expanded(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.image_not_supported_outlined,
-                      color: Colors.orangeAccent,
-                      size: 75,
-                    ),
-
-                    SizedBox(height: 20),
-
                     Text(
-                      AppStrings.t('unsupported_image'),
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                      AppStrings.t('diagnostic_report'),
+                      style: const TextStyle(
+                        color: Color(0xFF17324A),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-
-                    SizedBox(height: 12),
-
+                    const SizedBox(height: 3),
                     Text(
-                      AppStrings.t('unsupported_image_description'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
+                      AppStrings.t('top_predictions'),
+                      style: const TextStyle(
+                        color: Color(0xFF91A2AF),
+                        fontSize: 11,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-
-          // نوع الأشعة المكتشف
-          if (_routerResult != null &&
-              !_isUnsupportedImage)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.t('detected_image_type'),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: hasResults
+                      ? const Color(0xFFE7F7F2)
+                      : const Color(0xFFF0F4F7),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  hasResults
+                      ? AppStrings.t('analysis_complete')
+                      : AppStrings.t('analysis_status'),
                   style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
+                    color: hasResults
+                        ? const Color(0xFF16836D)
+                        : const Color(0xFF8093A2),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          const Divider(color: Color(0xFFEAF0F3), height: 1),
+          const SizedBox(height: 19),
 
-                const SizedBox(height: 4),
-
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.cyanAccent.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.cyanAccent,
-                    ),
-                  ),
-
-                  child: Text(
-                    AppPreferences.showModelScores
-                        ? "${AppStrings.modelLabel(_routerResult!.label)} "
-                            "(${AppStrings.t('confidence_label')}: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%)"
-                        : AppStrings.modelLabel(_routerResult!.label),
-                    style: const TextStyle(
-                      color: AppColors.cyanAccent,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-              ],
-            ),
-
-          // النتائج التشخيصية
-          if (_finalResults != null)
-            Expanded(
+          if (_currentStep == ProcessStep.idle)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 55),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF7FAFC),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFEAF0F3)),
+              ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  const Icon(Icons.document_scanner_outlined,
+                      size: 42, color: Color(0xFF9AADB9)),
+                  const SizedBox(height: 14),
                   Text(
-                    AppStrings.t('top_predictions'),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
+                    AppStrings.t('no_results'),
+                    style: const TextStyle(
+                      color: Color(0xFF405D71),
+                      fontWeight: FontWeight.w800,
                       fontSize: 14,
                     ),
                   ),
-
-                  const SizedBox(height: 16),
-
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: _finalResults!.length,
-                      itemBuilder: (context, index) {
-                        final result = _finalResults![index];
-
-                        return Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: 16,
-                          ),
-
-                          child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text(
-                                    AppStrings.modelLabel(result.label),
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-
-                                  if (AppPreferences.showModelScores)
-                                    Text(
-                                      "${(result.confidence * 100).toStringAsFixed(1)}%",
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
-                                      ),
-                                    ),
-                                ],
-                              ),
-
-                              if (AppPreferences.showModelScores) ...[
-                                const SizedBox(height: 8),
-                                LinearProgressIndicator(
-                                  value: result.confidence.clamp(0.0, 1.0),
-                                  backgroundColor: AppColors.navyDark,
-                                  color: index == 0
-                                      ? AppColors.cyanAccent
-                                      : Colors.white38,
-                                  minHeight: 12,
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      },
+                  const SizedBox(height: 7),
+                  Text(
+                    AppStrings.t('waiting_for_image'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF91A2AF),
+                      fontSize: 12,
                     ),
                   ),
                 ],
               ),
-            )
+            ),
 
-          // مؤشر التحميل
-          else if (_currentStep != ProcessStep.idle &&
-              _currentStep != ProcessStep.error &&
-              !_isUnsupportedImage &&
-              _currentStep != ProcessStep.complete)
-            Expanded(
-              child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.cyanAccent,
+          if (_currentStep == ProcessStep.error)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF2F0),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFFFD5CE)),
+              ),
+              child: SelectableText(
+                AppStrings.t('analysis_error_details',
+                    params: {'details': _statusMessage}),
+                style: const TextStyle(
+                  color: Color(0xFFB83C32),
+                  fontSize: 12,
+                  height: 1.6,
                 ),
               ),
             ),
 
+          if (_currentStep == ProcessStep.complete && _isUnsupportedImage)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 48),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8ED),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: const Color(0xFFF5E4C3)),
+              ),
+              child: Column(
+                children: [
+                  const Icon(Icons.image_not_supported_outlined,
+                      size: 43, color: Color(0xFFD99A3D)),
+                  const SizedBox(height: 14),
+                  Text(
+                    AppStrings.t('unsupported_image'),
+                    style: const TextStyle(
+                      color: Color(0xFF8C6427),
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    AppStrings.t('unsupported_image_description'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF987B4D),
+                      fontSize: 12,
+                      height: 1.6,
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
-          // Grad-CAM is available for a completed supported specialist diagnosis.
+          if (_routerResult != null && !_isUnsupportedImage)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0FAFA),
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: const Color(0xFFCBEDEE)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.center_focus_strong_rounded,
+                        color: Color(0xFF087F91)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.t('detected_image_type'),
+                          style: const TextStyle(
+                            color: Color(0xFF6F8796),
+                            fontSize: 11,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          AppStrings.modelLabel(_routerResult!.label),
+                          style: const TextStyle(
+                            color: Color(0xFF17324A),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (AppPreferences.showModelScores)
+                    Text(
+                      (_routerResult!.confidence * 100).toStringAsFixed(1) + '%',
+                      style: const TextStyle(
+                        color: Color(0xFF087F91),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+
+          if (_currentStep != ProcessStep.idle &&
+              _currentStep != ProcessStep.error &&
+              !_isUnsupportedImage &&
+              !hasResults)
+            Container(
+              height: 220,
+              alignment: Alignment.center,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(
+                    width: 42,
+                    height: 42,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      color: Color(0xFF0A9BA8),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    _statusMessage,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Color(0xFF597386),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          if (hasResults) ...[
+            const SizedBox(height: 20),
+            Text(
+              AppStrings.t('top_predictions'),
+              style: const TextStyle(
+                color: Color(0xFF405D71),
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 14),
+            ..._finalResults!.asMap().entries.map((entry) {
+              final index = entry.key;
+              final result = entry.value;
+              final percent = (result.confidence * 100).toStringAsFixed(1);
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(15),
+                decoration: BoxDecoration(
+                  color: index == 0
+                      ? const Color(0xFFF0FAFA)
+                      : const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: index == 0
+                        ? const Color(0xFFBDE7E8)
+                        : const Color(0xFFEAF0F3),
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: index == 0
+                                ? const Color(0xFF087F91)
+                                : const Color(0xFFE5EDF2),
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          child: Text(
+                            (index + 1).toString(),
+                            style: TextStyle(
+                              color: index == 0
+                                  ? Colors.white
+                                  : const Color(0xFF647B8C),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            AppStrings.modelLabel(result.label),
+                            style: const TextStyle(
+                              color: Color(0xFF263F53),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        if (AppPreferences.showModelScores)
+                          Text(
+                            percent + '%',
+                            style: const TextStyle(
+                              color: Color(0xFF087F91),
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                      ],
+                    ),
+                    if (AppPreferences.showModelScores) ...[
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(7),
+                        child: LinearProgressIndicator(
+                          value: result.confidence.clamp(0.0, 1.0),
+                          backgroundColor: const Color(0xFFE4ECF1),
+                          color: index == 0
+                              ? const Color(0xFF0A9BA8)
+                              : const Color(0xFF91B9C4),
+                          minHeight: 8,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            }),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(13),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E9),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFF7E4B7)),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(Icons.info_outline_rounded,
+                      color: Color(0xFFB27A1A), size: 19),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Text(
+                      AppStrings.t('medical_notice_text'),
+                      style: const TextStyle(
+                        color: Color(0xFF8B681F),
+                        fontSize: 11,
+                        height: 1.6,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+
           if (_aiService.currentSpecialistName != null &&
               _routerResult?.label.trim().toLowerCase() != 'other' &&
               _finalResults != null &&
               _finalResults!.isNotEmpty &&
               _currentStep == ProcessStep.complete) ...[
-            const Divider(color: Colors.white24, height: 24),
+            const SizedBox(height: 18),
             SizedBox(
-              width: double.infinity,
+              height: 50,
               child: ElevatedButton.icon(
                 onPressed: _isGeneratingGradCam || _lastInputTensor == null
                     ? null
                     : _showGradCam,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF173F59),
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: const Color(0xFFE8EEF2),
+                  disabledForegroundColor: const Color(0xFF90A2AE),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
                 icon: _isGeneratingGradCam
                     ? const SizedBox(
                         width: 18,
@@ -1578,6 +2002,10 @@ class _MainDashboardState extends State<MainDashboard> {
                   _isGeneratingGradCam
                       ? AppStrings.t('generating_gradcam')
                       : AppStrings.t('show_gradcam'),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ),
@@ -1586,37 +2014,39 @@ class _MainDashboardState extends State<MainDashboard> {
               SelectableText(
                 _gradCamError!,
                 style: const TextStyle(
-                  color: Colors.orangeAccent,
+                  color: Color(0xFFB7791F),
                   fontSize: 11,
                 ),
               ),
             ],
           ],
 
-          // زر الطباعة: يظهر فقط عند وجود نتائج فعلية
-          if (_finalResults != null &&
-              _finalResults!.isNotEmpty &&
+          if (hasResults &&
               _currentStep == ProcessStep.complete &&
               !_isUnsupportedImage) ...[
-            const Divider(
-              color: Colors.white24,
-              height: 32,
-            ),
-
-            Center(
-              child: TextButton(
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 52,
+              child: ElevatedButton.icon(
                 onPressed: () {
                   setState(() {
                     showCustomDialogue = true;
                   });
                 },
-
-                child: Text(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF087F91),
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 20),
+                label: Text(
                   AppStrings.t('save_pdf'),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 28,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
                   ),
                 ),
               ),
