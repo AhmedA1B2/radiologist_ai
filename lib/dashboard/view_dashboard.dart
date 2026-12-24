@@ -244,10 +244,10 @@ class _ViewDashboardState extends State<ViewDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.navyDark,
+      backgroundColor: const Color(0xFFF3F7FB),
       body: Row(
         children: [
-          Sidebar(),
+          const Sidebar(),
           Expanded(
             flex: 7,
             child: Directionality(
@@ -300,152 +300,215 @@ class _ViewDashboardState extends State<ViewDashboard> {
   // =========================================================
 
   Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Text(
-          'سجلات التشخيص',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 34,
-            fontWeight: FontWeight.bold,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'سجلات التشخيص',
+                style: TextStyle(
+                  color: Color(0xFF17324A),
+                  fontSize: 31,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'استعرض التقارير السابقة، وابحث عنها، وافتح ملفاتها أو أزل السجلات غير المطلوبة.',
+                style: TextStyle(
+                  color: Colors.blueGrey.shade500,
+                  fontSize: 14,
+                  height: 1.5,
+                ),
+              ),
+            ],
           ),
         ),
-
-        const SizedBox(height: 8),
-
-        Text(
-          'عرض وإدارة تقارير التشخيص الطبي التي تم إنشاؤها بواسطة الذكاء الاصطناعي',
-          style: TextStyle(color: Colors.blueGrey.shade300, fontSize: 16),
+        const SizedBox(width: 14),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE9F7F8),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: const Color(0xFFCBEAED)),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.folder_copy_outlined,
+                  size: 18, color: Color(0xFF087F91)),
+              SizedBox(width: 8),
+              Text(
+                'مركز التقارير',
+                style: TextStyle(
+                  color: Color(0xFF087F91),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
   }
 
-  // =========================================================
   // SEARCH + CREATE
   // =========================================================
 
   Widget _buildTopSection() {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 62,
-            decoration: BoxDecoration(
-              color: AppColors.slateGrey,
-              borderRadius: BorderRadius.circular(16),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final searchField = Container(
+          height: 58,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: const Color(0xFFE2EAF0)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF18364D).withOpacity(0.035),
+                blurRadius: 14,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: TextField(
+            controller: _searchController,
+            textDirection: TextDirection.rtl,
+            style: const TextStyle(
+              color: Color(0xFF263F53),
+              fontSize: 14,
             ),
-            child: TextField(
-              controller: _searchController,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppColors.cyanAccent,
-                  size: 28,
-                ),
-                suffixIcon: _searchText.isNotEmpty
-                    ? IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                        },
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: AppColors.textSecondary,
-                        ),
-                      )
-                    : null,
-                hintText: 'ابحث بالرقم الوطني أو اسم ملف التقرير...',
-                hintStyle: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 15,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 18,
-                ),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              prefixIcon: const Icon(
+                Icons.search_rounded,
+                color: Color(0xFF087F91),
+                size: 25,
+              ),
+              suffixIcon: _searchText.isNotEmpty
+                  ? IconButton(
+                      onPressed: _searchController.clear,
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        color: Color(0xFF8EA0AD),
+                      ),
+                    )
+                  : null,
+              hintText: 'ابحث بالرقم الوطني أو اسم ملف التقرير...',
+              hintStyle: const TextStyle(
+                color: Color(0xFF9AABB7),
+                fontSize: 13,
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 17,
               ),
             ),
           ),
-        ),
+        );
 
-        const SizedBox(width: 18),
-
-        SizedBox(
-          height: 62,
+        final createButton = SizedBox(
+          height: 58,
           child: ElevatedButton.icon(
             onPressed: _createNewReport,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.cyanAccent,
+              backgroundColor: const Color(0xFF087F91),
               foregroundColor: Colors.white,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 25),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(15),
               ),
             ),
-            icon: const Icon(Icons.add_rounded, size: 25),
+            icon: const Icon(Icons.add_rounded, size: 22),
             label: const Text(
-              'تقرير جديد',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              'إنشاء تقرير جديد',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
             ),
           ),
-        ),
-      ],
+        );
+
+        if (constraints.maxWidth < 720) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              searchField,
+              const SizedBox(height: 12),
+              createButton,
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: searchField),
+            const SizedBox(width: 14),
+            createButton,
+          ],
+        );
+      },
     );
   }
 
-  // =========================================================
   // LIST HEADER
   // =========================================================
 
   Widget _buildRecordsHeader() {
     return Row(
       children: [
+        const Icon(
+          Icons.history_rounded,
+          color: Color(0xFF087F91),
+          size: 22,
+        ),
+        const SizedBox(width: 9),
         const Text(
           'التقارير السابقة',
           style: TextStyle(
-            color: Colors.black,
-            fontSize: 23,
-            fontWeight: FontWeight.bold,
+            color: Color(0xFF17324A),
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
           ),
         ),
-
-        const SizedBox(width: 12),
-
+        const SizedBox(width: 11),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.cyanAccent,
+            color: const Color(0xFFE6F6F7),
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             '${_filteredRecords.length}',
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
+              color: Color(0xFF087F91),
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
             ),
           ),
         ),
-
         const Spacer(),
-
         if (_searchText.isNotEmpty)
-          Text(
-            'نتائج البحث عن: $_searchText',
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
+          Flexible(
+            child: Text(
+              'نتائج البحث عن: $_searchText',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xFF8295A5),
+                fontSize: 12,
+              ),
             ),
           ),
       ],
     );
   }
 
-  // =========================================================
   // RECORDS
   // =========================================================
 
@@ -471,120 +534,134 @@ class _ViewDashboardState extends State<ViewDashboard> {
   // =========================================================
 
   Widget _buildRecordCard(DiagnosticRecord record) {
-    return Container(
-      constraints: const BoxConstraints(minHeight: 185),
-      decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.04), width: 1),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 850;
+
+        final information = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // الصورة
-            _buildImagePreview(record),
-
-            const SizedBox(width: 20),
-
-            // المعلومات
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.cyanAccent.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          'Diagnosis #${record.diagnosisId}',
-                          style: const TextStyle(
-                            color: AppColors.cyanAccent,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 15),
-
-                  _buildInfoRow(
-                    icon: Icons.badge_outlined,
-                    title: 'الرقم الوطني',
-                    value: record.patientId.toString(),
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  _buildInfoRow(
-                    icon: Icons.calendar_today_outlined,
-                    title: 'تاريخ التشخيص',
-                    value: record.date,
-                  ),
-
-                  const SizedBox(height: 10),
-
-                  _buildInfoRow(
-                    icon: Icons.picture_as_pdf_outlined,
-                    title: 'ملف التقرير',
-                    value: record.file,
-                  ),
-                ],
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFEAF7F8),
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Text(
+                'تقرير رقم  ${record.diagnosisId}',
+                style: const TextStyle(
+                  color: Color(0xFF087F91),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
               ),
             ),
-
-            const SizedBox(width: 20),
-
-            // Actions
-            _buildActions(record),
+            const SizedBox(height: 15),
+            _buildInfoRow(
+              icon: Icons.badge_outlined,
+              title: 'الرقم الوطني',
+              value: record.patientId.toString(),
+            ),
+            const SizedBox(height: 11),
+            _buildInfoRow(
+              icon: Icons.calendar_month_outlined,
+              title: 'تاريخ التشخيص',
+              value: record.date,
+            ),
+            const SizedBox(height: 11),
+            _buildInfoRow(
+              icon: Icons.picture_as_pdf_outlined,
+              title: 'ملف التقرير',
+              value: record.file,
+            ),
           ],
-        ),
-      ),
+        );
+
+        final actions = _buildActions(record);
+
+        return Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: const Color(0xFFE2EAF0)),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF18364D).withOpacity(0.045),
+                blurRadius: 17,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildImagePreview(record),
+                        const SizedBox(width: 15),
+                        Expanded(child: information),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: actions,
+                    ),
+                  ],
+                )
+              : Row(
+                  children: [
+                    _buildImagePreview(record),
+                    const SizedBox(width: 20),
+                    Expanded(child: information),
+                    const SizedBox(width: 18),
+                    actions,
+                  ],
+                ),
+        );
+      },
     );
   }
 
-  // =========================================================
   // IMAGE PREVIEW
   // =========================================================
 
   Widget _buildImagePreview(DiagnosticRecord record) {
     return Container(
-      width: 185,
-      height: 150,
+      width: 150,
+      height: 132,
       decoration: BoxDecoration(
-        color: AppColors.navyDark,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
+        color: const Color(0xFFF0F5F8),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFD9E7ED)),
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(13),
         child: Image.network(
           record.image,
           fit: BoxFit.cover,
           loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) {
-              return child;
-            }
-
+            if (loadingProgress == null) return child;
             return const Center(
-              child: CircularProgressIndicator(color: AppColors.cyanAccent),
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Color(0xFF0A9BA8),
+                ),
+              ),
             );
           },
           errorBuilder: (context, error, stackTrace) {
             return const Center(
               child: Icon(
                 Icons.image_not_supported_outlined,
-                color: AppColors.textSecondary,
-                size: 42,
+                color: Color(0xFF9BACB8),
+                size: 35,
               ),
             );
           },
@@ -592,7 +669,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
       ),
     );
   }
-  // =========================================================
+
   // INFO ROW
   // =========================================================
 
@@ -603,26 +680,26 @@ class _ViewDashboardState extends State<ViewDashboard> {
   }) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.cyanAccent, size: 20),
-
+        Icon(icon, color: const Color(0xFF168B99), size: 18),
         const SizedBox(width: 9),
-
         Text(
           '$title:',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          style: const TextStyle(
+            color: Color(0xFF8295A5),
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-
         const SizedBox(width: 8),
-
         Expanded(
           child: Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+              color: Color(0xFF2D465A),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -630,53 +707,50 @@ class _ViewDashboardState extends State<ViewDashboard> {
     );
   }
 
-  // =========================================================
   // ACTION BUTTONS
   // =========================================================
 
   Widget _buildActions(DiagnosticRecord record) {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
         SizedBox(
-          width: 155,
-          height: 48,
+          width: 142,
+          height: 43,
           child: ElevatedButton.icon(
             onPressed: () => _openPdf(record),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.cyanAccent,
+              backgroundColor: const Color(0xFF087F91),
               foregroundColor: Colors.white,
               elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(11),
               ),
             ),
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 21),
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
             label: const Text(
               'فتح التقرير',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
         ),
-
-        const SizedBox(height: 10),
-
         SizedBox(
-          width: 155,
-          height: 48,
+          width: 142,
+          height: 43,
           child: OutlinedButton.icon(
             onPressed: () => _deleteRecord(record),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppColors.red,
-              side: BorderSide(color: AppColors.red.withOpacity(0.6)),
+              foregroundColor: const Color(0xFFCB5151),
+              side: const BorderSide(color: Color(0xFFF0CACA)),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(11),
               ),
             ),
-            icon: const Icon(Icons.delete_outline_rounded, size: 21),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
             label: const Text(
               'حذف التقرير',
-              style: TextStyle(fontWeight: FontWeight.bold),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
             ),
           ),
         ),
@@ -684,59 +758,64 @@ class _ViewDashboardState extends State<ViewDashboard> {
     );
   }
 
-  // =========================================================
   // EMPTY STATE
   // =========================================================
 
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
-      height: 330,
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 62),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2EAF0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF18364D).withOpacity(0.035),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Container(
-            width: 75,
-            height: 75,
-            decoration: BoxDecoration(
-              color: AppColors.cyanAccent.withOpacity(0.1),
+            width: 78,
+            height: 78,
+            decoration: const BoxDecoration(
+              color: Color(0xFFEAF7F8),
               shape: BoxShape.circle,
             ),
             child: const Icon(
-              Icons.folder_open_outlined,
-              color: AppColors.cyanAccent,
+              Icons.folder_open_rounded,
+              color: Color(0xFF087F91),
               size: 38,
             ),
           ),
-
           const SizedBox(height: 20),
-
           const Text(
             'لا توجد تقارير',
             style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+              color: Color(0xFF263F53),
+              fontSize: 19,
+              fontWeight: FontWeight.w800,
             ),
           ),
-
           const SizedBox(height: 8),
-
           Text(
             _searchText.isEmpty
                 ? 'لم يتم إنشاء أي تقرير تشخيصي حتى الآن'
                 : 'لم يتم العثور على تقرير مطابق لعملية البحث',
+            textAlign: TextAlign.center,
             style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
+              color: Color(0xFF8799A6),
+              fontSize: 13,
             ),
           ),
         ],
       ),
     );
   }
+
 }
