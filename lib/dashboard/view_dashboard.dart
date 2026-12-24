@@ -284,7 +284,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
     return LayoutBuilder(
       builder: (context, constraints) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(35, 30, 35, 35),
+          padding: const EdgeInsets.fromLTRB(30, 26, 30, 32),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: constraints.maxHeight - 65),
             child: Column(
@@ -319,20 +319,52 @@ class _ViewDashboardState extends State<ViewDashboard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppStrings.t('records_title'),
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 34,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-
-        const SizedBox(height: 8),
-
-        Text(
-          AppStrings.t('records_subtitle'),
-          style: TextStyle(color: Colors.blueGrey.shade300, fontSize: 16),
+        Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppColors.cyanAccent, AppColors.cyanAccentDark],
+                ),
+                borderRadius: BorderRadius.circular(15),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.cyanAccent.withOpacity(0.2),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.folder_copy_rounded, color: Colors.white, size: 25),
+            ),
+            const SizedBox(width: 15),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    AppStrings.t('records_title'),
+                    style: const TextStyle(
+                      color: AppColors.slateGrey,
+                      fontSize: 30,
+                      height: 1.15,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.4,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    AppStrings.t('records_subtitle'),
+                    style: const TextStyle(color: Color(0xFF718398), fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -349,8 +381,20 @@ class _ViewDashboardState extends State<ViewDashboard> {
           child: Container(
             height: 62,
             decoration: BoxDecoration(
-              color: AppColors.slateGrey,
-              borderRadius: BorderRadius.circular(16),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF1B3B55), Color(0xFF10263D)],
+              ),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withOpacity(0.08)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF17324B).withOpacity(0.11),
+                  blurRadius: 20,
+                  offset: const Offset(0, 8),
+                ),
+              ],
             ),
             child: TextField(
               controller: _searchController,
@@ -376,7 +420,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
                 hintText: AppStrings.t('records_search_hint'),
                 hintStyle: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 15,
+                  fontSize: 14,
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 18,
@@ -490,9 +534,20 @@ class _ViewDashboardState extends State<ViewDashboard> {
     return Container(
       constraints: const BoxConstraints(minHeight: 185),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.04), width: 1),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF193750), Color(0xFF10263D)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.13), width: 1),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF142B43).withOpacity(0.12),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -577,9 +632,20 @@ class _ViewDashboardState extends State<ViewDashboard> {
       width: 185,
       height: 150,
       decoration: BoxDecoration(
-        color: AppColors.navyDark,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF223F58), Color(0xFF132B43)],
+        ),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.4)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.12),
+            blurRadius: 15,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
@@ -709,8 +775,20 @@ class _ViewDashboardState extends State<ViewDashboard> {
       width: double.infinity,
       height: 330,
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF193750), Color(0xFF10263D)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.14)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF142B43).withOpacity(0.12),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
