@@ -676,8 +676,10 @@ class _MainDashboardState extends State<MainDashboard> {
               Expanded(
                 child: Container(
                   color: const Color(0xFFF3F7FB),
-                  child: SafeArea(
-                    child: LayoutBuilder(
+                  child: Directionality(
+                    textDirection: TextDirection.rtl,
+                    child: SafeArea(
+                      child: LayoutBuilder(
                       builder: (context, constraints) {
                         final compact = constraints.maxWidth < 1080;
                         final leftColumn = Column(
@@ -722,10 +724,13 @@ class _MainDashboardState extends State<MainDashboard> {
                       },
                     ),
                   ),
+                  ),
                 ),
               ),
             ],
-          ),          // نافذة إدخال الرقم الوطني
+          ),
+
+          // نافذة إدخال الرقم الوطني
           if (showCustomDialogue)
             CustomDialogue(
               numController: numController,
