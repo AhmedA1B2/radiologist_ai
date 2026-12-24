@@ -67,22 +67,31 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cyanAccentDark,
+      backgroundColor: AppColors.slateGrey,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(30),
           child: Container(
-            width: 430,
-            padding: const EdgeInsets.all(35),
+            width: 470,
+            padding: const EdgeInsets.fromLTRB(38, 38, 38, 34),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.grey.shade200),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.white, Color(0xFFF5FAFD)],
+              ),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: Colors.white.withOpacity(0.9)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: const Color(0xFF06182A).withOpacity(0.24),
+                  blurRadius: 42,
+                  offset: const Offset(0, 20),
+                ),
+                BoxShadow(
+                  color: AppColors.cyanAccent.withOpacity(0.12),
                   blurRadius: 30,
-                  offset: const Offset(0, 12),
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -95,18 +104,49 @@ class _LoginPageState extends State<LoginPage> {
                     width: 70,
                     height: 70,
                     decoration: BoxDecoration(
-                      color: AppColors.cyanAccent.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(20),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AppColors.cyanAccent, AppColors.cyanAccentDark],
+                      ),
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.cyanAccent.withOpacity(0.25),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
                     child: const Icon(
-                      Icons.badge,
-                      size: 38,
-                      color: AppColors.cyanAccent,
+                      Icons.health_and_safety_rounded,
+                      size: 40,
+                      color: Colors.white,
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 22),
+
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.cyanAccent.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'RADIOLOGIST AI  •  CLINICAL WORKSPACE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.cyanAccentDark,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 17),
 
                 Text(
                   AppStrings.t('welcome_back'),
@@ -237,9 +277,10 @@ class _LoginPageState extends State<LoginPage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.cyanAccent,
                       foregroundColor: Colors.white,
-                      elevation: 0,
+                      elevation: 5,
+                      shadowColor: AppColors.cyanAccent.withOpacity(0.3),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
                     child: Text(
