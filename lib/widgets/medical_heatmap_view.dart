@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/ai_processing/explainability_service.dart';
 import 'package:radiologist_ai/core/app_strings.dart';
+import 'package:radiologist_ai/core/theme/app_colors.dart';
 
 class MedicalHeatmapView extends StatefulWidget {
   final GradCamResult result;
@@ -22,8 +23,17 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
     final result = widget.result;
 
     return Scaffold(
-      backgroundColor: Color(0xFF2A2A2A),
+      backgroundColor: AppColors.navyDark,
       appBar: AppBar(
+        backgroundColor: AppColors.slateGrey,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        toolbarHeight: 72,
+        titleTextStyle: const TextStyle(
+          color: Colors.white,
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+        ),
         title: Text(
           '${AppStrings.t('heatmap_title')} — ${AppStrings.modelLabel(result.specialistModelName.replaceAll('_model', ''))} Grad-CAM',
         ),
@@ -51,6 +61,12 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Card(
+                        color: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20),
+                          side: const BorderSide(color: Color(0xFFDCE6EF)),
+                        ),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Wrap(
@@ -86,6 +102,12 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                       ),
                       const SizedBox(height: 16),
                       Card(
+                        color: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(22),
+                          side: const BorderSide(color: Color(0xFFDCE6EF)),
+                        ),
                         clipBehavior: Clip.antiAlias,
                         child: Padding(
                           padding: const EdgeInsets.all(12),
@@ -96,15 +118,20 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                   Expanded(
                                     child: Text(
                                       AppStrings.t('heatmap_preview_heading'),
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                      style: const TextStyle(
+                                        color: AppColors.slateGrey,
+                                        fontWeight: FontWeight.w800,
                                         fontSize: 16,
                                       ),
                                     ),
                                   ),
-                                  Text(AppStrings.t('heatmap_show_map')),
+                                  Text(
+                                    AppStrings.t('heatmap_show_map'),
+                                    style: const TextStyle(color: AppColors.slateGrey, fontSize: 13),
+                                  ),
                                   Switch(
                                     value: _showHeatmap,
+                                    activeColor: AppColors.cyanAccent,
                                     onChanged: (value) {
                                       setState(() => _showHeatmap = value);
                                     },
@@ -195,18 +222,30 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                           },
                         ),
                         textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodySmall,
+                        style: const TextStyle(
+                          color: Color(0xFF718398),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Card(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surfaceContainerHighest,
+                        color: const Color(0xFFFFF8E8),
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(17),
+                          side: const BorderSide(color: Color(0xFFF2DDAA),
+                          ),
+                        ),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Text(
                             AppStrings.t('gradcam_warning'),
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: const TextStyle(
+                              color: Color(0xFF805B18),
+                              height: 1.6,
+                              fontSize: 13,
+                            ),
                           ),
                         ),
                       ),
