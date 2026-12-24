@@ -37,7 +37,11 @@ class MedicalXRayApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           theme: ThemeData(
-            brightness: Brightness.dark,
+            brightness: Brightness.light,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppColors.cyanAccent,
+              brightness: Brightness.light,
+            ),
             scaffoldBackgroundColor: AppColors.navyDark,
             primaryColor: AppColors.cyanAccent,
             useMaterial3: true,
