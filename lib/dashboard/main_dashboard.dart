@@ -1106,8 +1106,20 @@ class _MainDashboardState extends State<MainDashboard> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: AppColors.slateGrey,
-          borderRadius: BorderRadius.circular(12),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1A3852), Color(0xFF10263D)],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF142B43).withOpacity(0.11),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
         child: SingleChildScrollView(
           child: Wrap(
@@ -1328,7 +1340,7 @@ class _MainDashboardState extends State<MainDashboard> {
 
           LinearProgressIndicator(
             value: _getProgressBarValue(),
-            backgroundColor: AppColors.navyDark,
+            backgroundColor: const Color(0xFF2B435A),
             color: _isUnsupportedImage
                 ? Colors.orangeAccent
                 : AppColors.cyanAccent,
