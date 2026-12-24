@@ -681,7 +681,7 @@ class _MainDashboardState extends State<MainDashboard> {
                     child: SafeArea(
                       child: LayoutBuilder(
                       builder: (context, constraints) {
-                        final compact = constraints.maxWidth < 1080;
+                        final compact = constraints.maxWidth < 1000;
                         final leftColumn = Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
