@@ -537,6 +537,7 @@ class _ViewDashboardState extends State<ViewDashboard> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 850;
+        final veryCompact = constraints.maxWidth < 570;
 
         final information = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,18 +594,16 @@ class _ViewDashboardState extends State<ViewDashboard> {
               ),
             ],
           ),
-          child: compact
+          child: veryCompact
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildImagePreview(record),
-                        const SizedBox(width: 15),
-                        Expanded(child: information),
-                      ],
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: _buildImagePreview(record),
                     ),
+                    const SizedBox(height: 15),
+                    information,
                     const SizedBox(height: 16),
                     Align(
                       alignment: AlignmentDirectional.centerStart,
@@ -612,7 +611,26 @@ class _ViewDashboardState extends State<ViewDashboard> {
                     ),
                   ],
                 )
-              : Row(
+              : compact
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildImagePreview(record),
+                            const SizedBox(width: 15),
+                            Expanded(child: information),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: actions,
+                        ),
+                      ],
+                    )
+                  : Row(
                   children: [
                     _buildImagePreview(record),
                     const SizedBox(width: 20),
