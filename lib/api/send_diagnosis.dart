@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/api/crud.dart';
 import 'package:radiologist_ai/api/links.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 
 Crud _crud = Crud();
 
@@ -15,8 +16,8 @@ class SendDiagnosis {
     
     if (patientId.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter patient ID'),
+        SnackBar(
+          content: Text(AppStrings.t('enter_patient_id')),
         ),
       );
 
@@ -42,8 +43,8 @@ class SendDiagnosis {
       } else {
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Failed to save diagnosis'),
+          SnackBar(
+            content: Text(AppStrings.t('diagnosis_save_rejected')),
           ),
         );
 
@@ -56,7 +57,7 @@ class SendDiagnosis {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Error: $e'),
+          content: Text(AppStrings.t('diagnosis_save_failed', params: {'error': e})),
         ),
       );
 

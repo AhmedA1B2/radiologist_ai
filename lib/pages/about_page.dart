@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/body_of_main_view/sidebar.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -15,7 +16,7 @@ class AboutPage extends StatelessWidget {
           Expanded(
             flex: 7,
             child: Directionality(
-              textDirection: TextDirection.rtl,
+              textDirection: AppStrings.isArabic ? TextDirection.rtl : TextDirection.ltr,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(34, 30, 34, 36),
                 child: Center(
@@ -24,8 +25,8 @@ class AboutPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const Text(
-                          'معلومات التطبيق',
+                        Text(
+                          AppStrings.t('about_title'),
                           style: TextStyle(
                             color: AppColors.slateGrey,
                             fontSize: 32,
@@ -34,7 +35,7 @@ class AboutPage extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'تعرف على النظام، طريقة عمله، وحدود استخدام نتائجه.',
+                          AppStrings.t('about_subtitle'),
                           style: TextStyle(
                             color: Colors.blueGrey.shade500,
                             fontSize: 15,
@@ -43,13 +44,13 @@ class AboutPage extends StatelessWidget {
                         const SizedBox(height: 26),
                         _buildHero(),
                         const SizedBox(height: 26),
-                        _buildSectionHeading('نبذة عن النظام', Icons.info_outline),
+                        _buildSectionHeading(AppStrings.t('about_intro_heading'), Icons.info_outline),
                         const SizedBox(height: 12),
                         _buildTextCard(
-                          'Radiologist AI هو تطبيق بحثي يستخدم نماذج تعلم آلي لتصنيف الصور الطبية المدخلة، ثم يعرض النتائج التي تنتجها النماذج وينشئ تقريرًا بصيغة PDF. صُمم التطبيق لعرض خطوات المعالجة والنتائج بطريقة منظمة، وليس ليحل محل اختصاصي الأشعة أو الطبيب.',
+                          AppStrings.t('about_intro_text'),
                         ),
                         const SizedBox(height: 26),
-                        _buildSectionHeading('الوظائف الرئيسية', Icons.grid_view_rounded),
+                        _buildSectionHeading(AppStrings.t('about_features_heading'), Icons.grid_view_rounded),
                         const SizedBox(height: 12),
                         LayoutBuilder(
                           builder: (context, constraints) {
@@ -65,70 +66,70 @@ class AboutPage extends StatelessWidget {
                                 _featureCard(
                                   width: cardWidth,
                                   icon: Icons.image_search_outlined,
-                                  title: 'إدخال الصور',
+                                  title: AppStrings.t('about_upload_title'),
                                   description:
-                                      'اختيار صورة من الجهاز بصيغ الصور المدعومة في واجهة التطبيق مثل JPG وPNG.',
+                                      AppStrings.t('about_upload_text'),
                                 ),
                                 _featureCard(
                                   width: cardWidth,
                                   icon: Icons.hub_outlined,
-                                  title: 'توجيه النموذج',
+                                  title: AppStrings.t('about_routing_title'),
                                   description:
-                                      'يحدد نموذج التوجيه التصنيف المرشح، ثم يُحمّل النموذج التخصصي المرتبط به.',
+                                      AppStrings.t('about_routing_text'),
                                 ),
                                 _featureCard(
                                   width: cardWidth,
                                   icon: Icons.analytics_outlined,
-                                  title: 'عرض النتائج',
+                                  title: AppStrings.t('about_results_title'),
                                   description:
-                                      'عرض التصنيفات الأعلى ترتيبًا ودرجات النماذج عند تفعيلها من الإعدادات.',
+                                      AppStrings.t('about_results_text'),
                                 ),
                                 _featureCard(
                                   width: cardWidth,
                                   icon: Icons.picture_as_pdf_outlined,
-                                  title: 'إنشاء تقرير PDF',
+                                  title: AppStrings.t('about_pdf_title'),
                                   description:
-                                      'تجهيز تقرير يتضمن معلومات التحليل والنتائج، مع إمكانية إرفاق الصورة الأصلية.',
+                                      AppStrings.t('about_pdf_text'),
                                 ),
                                 _featureCard(
                                   width: cardWidth,
                                   icon: Icons.folder_shared_outlined,
-                                  title: 'سجلات التقارير',
+                                  title: AppStrings.t('about_records_title'),
                                   description:
-                                      'استعراض السجلات المتاحة عبر واجهة الخادم، وفتح التقارير أو حذفها بحسب الصلاحيات.',
+                                      AppStrings.t('about_records_text'),
                                 ),
                                 _featureCard(
                                   width: cardWidth,
                                   icon: Icons.tune_rounded,
-                                  title: 'إعدادات قابلة للتخصيص',
+                                  title: AppStrings.t('about_settings_title'),
                                   description:
-                                      'التحكم في إرفاق الصور وإظهار درجات النموذج والتأكيد قبل حذف السجلات.',
+                                      AppStrings.t('about_settings_text'),
                                 ),
                               ],
                             );
                           },
                         ),
                         const SizedBox(height: 28),
-                        _buildSectionHeading('كيف تتم المعالجة؟', Icons.account_tree_outlined),
+                        _buildSectionHeading(AppStrings.t('about_workflow_heading'), Icons.account_tree_outlined),
                         const SizedBox(height: 12),
                         _buildWorkflow(),
                         const SizedBox(height: 28),
-                        _buildSectionHeading('التصنيفات المرتبطة بالنماذج', Icons.category_outlined),
+                        _buildSectionHeading(AppStrings.t('about_categories_heading'), Icons.category_outlined),
                         const SizedBox(height: 12),
                         _buildCategoryCard(),
                         const SizedBox(height: 28),
-                        _buildSectionHeading('التقنيات المستخدمة', Icons.memory_outlined),
+                        _buildSectionHeading(AppStrings.t('about_technology_heading'), Icons.memory_outlined),
                         const SizedBox(height: 12),
                         _buildTechnologyCard(),
                         const SizedBox(height: 26),
                         _buildMedicalNotice(),
                         const SizedBox(height: 18),
-                        const Center(
+                        Center(
                           child: Text(
-                            'RADIOLOGIST AI  •  نموذج بحثي وتجريبي',
+                            AppStrings.t('about_footer'),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
+                            style: const TextStyle(
+                              color: Color(0xFF718398),
                               fontSize: 12,
                             ),
                           ),
@@ -180,7 +181,7 @@ class AboutPage extends StatelessWidget {
               size: 42,
             ),
           );
-          final content = const Column(
+          final content = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -194,7 +195,7 @@ class AboutPage extends StatelessWidget {
               ),
               SizedBox(height: 9),
               Text(
-                'نظام لتصنيف الصور الطبية بمساعدة الذكاء الاصطناعي',
+                AppStrings.t('about_hero_subtitle'),
                 style: TextStyle(
                   color: Color(0xFFE2E8F0),
                   fontSize: 15,
@@ -206,7 +207,7 @@ class AboutPage extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  _HeroTag(text: 'نسخة بحثية وتجريبية'),
+                  _HeroTag(text: AppStrings.t('research_tag')),
                   _HeroTag(text: 'Flutter · TensorFlow Lite'),
                 ],
               ),
@@ -312,29 +313,29 @@ class AboutPage extends StatelessWidget {
   }
 
   Widget _buildWorkflow() {
-    const steps = [
+    final steps = [
       (
         '01',
-        'اختيار الصورة',
-        'تحديد صورة طبية من الملفات المحلية المدعومة.',
+        AppStrings.t('workflow_step1_title'),
+        AppStrings.t('workflow_step1_text'),
         Icons.file_open_outlined,
       ),
       (
         '02',
-        'التحضير والتصنيف الأولي',
-        'تجهيز أبعاد الصورة وتمريرها إلى نموذج التوجيه.',
+        AppStrings.t('workflow_step2_title'),
+        AppStrings.t('workflow_step2_text'),
         Icons.center_focus_strong_outlined,
       ),
       (
         '03',
-        'تشغيل النموذج التخصصي',
-        'تحميل النموذج المرتبط بالتصنيف وتشغيل الاستدلال.',
+        AppStrings.t('workflow_step3_title'),
+        AppStrings.t('workflow_step3_text'),
         Icons.memory_rounded,
       ),
       (
         '04',
-        'عرض النتائج والتقرير',
-        'عرض التسميات الأعلى ترتيبًا وإتاحة تجهيز تقرير PDF.',
+        AppStrings.t('workflow_step4_title'),
+        AppStrings.t('workflow_step4_text'),
         Icons.description_outlined,
       ),
     ];
@@ -437,7 +438,7 @@ class AboutPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'هذه هي أسماء التصنيفات المرتبطة بخريطة النماذج في الكود. وجود التصنيف لا يعني أن النموذج قد خضع لتحقق سريري أو أن كل فئة تمثل صورة أشعة تقليدية؛ يجب مطابقة نوع الصورة مع بيانات النموذج قبل الاستخدام.',
+            AppStrings.t('about_categories_note'),
             style: TextStyle(
               color: Colors.blueGrey.shade600,
               fontSize: 13,
@@ -463,7 +464,7 @@ class AboutPage extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      category,
+                      AppStrings.modelLabel(category),
                       style: const TextStyle(
                         color: AppColors.cyanAccentDark,
                         fontWeight: FontWeight.w600,
@@ -479,11 +480,11 @@ class AboutPage extends StatelessWidget {
   }
 
   Widget _buildTechnologyCard() {
-    const technologies = [
-      ('Flutter / Dart', 'بناء واجهة التطبيق وتجربة الاستخدام.'),
-      ('TensorFlow Lite', 'تشغيل نماذج التصنيف داخل التطبيق.'),
-      ('PDF', 'تجهيز التقارير التشخيصية بصيغة PDF.'),
-      ('PHP / MySQL API', 'واجهة خادم لإرسال السجلات واسترجاعها وفق إعداد الخادم.'),
+    final technologies = [
+      ('Flutter / Dart', AppStrings.t('tech_flutter')),
+      ('TensorFlow Lite', AppStrings.t('tech_tflite')),
+      ('PDF', AppStrings.t('tech_pdf')),
+      ('PHP / MySQL API', AppStrings.t('tech_api')),
     ];
 
     return Container(
@@ -543,7 +544,7 @@ class AboutPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: const Color(0xFFFED7AA)),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
@@ -557,7 +558,7 @@ class AboutPage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'تنبيه طبي مهم',
+                  AppStrings.t('medical_notice_title'),
                   style: TextStyle(
                     color: Color(0xFF9A3412),
                     fontWeight: FontWeight.bold,
@@ -566,7 +567,7 @@ class AboutPage extends StatelessWidget {
                 ),
                 SizedBox(height: 8),
                 Text(
-                  'هذا التطبيق نموذج بحثي وتجريبي. مخرجاته ودرجاته لا تمثل تشخيصًا طبيًا نهائيًا، ولم يثبت من المعلومات المتاحة أنه خضع للتحقق السريري أو حصل على اعتماد طبي. يجب أن يراجع مختص مؤهل الصور والنتائج قبل أي قرار سريري، ولا ينبغي استخدام التطبيق منفردًا لاتخاذ قرارات العلاج.',
+                  AppStrings.t('medical_notice_text'),
                   style: TextStyle(
                     color: Color(0xFF9A3412),
                     height: 1.8,
@@ -583,14 +584,18 @@ class AboutPage extends StatelessWidget {
 
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Colors.white, Color(0xFFF7FBFE)],
+      ),
+      borderRadius: BorderRadius.circular(19),
+      border: Border.all(color: const Color(0xFFDCE6EF)),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.025),
-          blurRadius: 13,
-          offset: const Offset(0, 5),
+          color: const Color(0xFF18344D).withOpacity(0.055),
+          blurRadius: 20,
+          offset: const Offset(0, 7),
         ),
       ],
     );

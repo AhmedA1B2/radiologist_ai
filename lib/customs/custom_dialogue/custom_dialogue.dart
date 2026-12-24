@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 import 'package:radiologist_ai/customs/custom_blur_background/custom_blur_background.dart';
 
 class CustomDialogue extends StatefulWidget {
@@ -55,6 +56,12 @@ class _CustomDialogueState extends State<CustomDialogue> {
               padding: const EdgeInsets.all(8.0),
               child: Card(
                 color: AppColors.navyDark,
+                elevation: 22,
+                shadowColor: const Color(0xFF10263D).withOpacity(0.18),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(24),
+                  side: BorderSide(color: AppColors.cyanAccent.withOpacity(0.18)),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -80,7 +87,7 @@ class _CustomDialogueState extends State<CustomDialogue> {
                           controller: widget.numController,
                           keyboardType: TextInputType.number,
                           decoration: InputDecoration(
-                            hintText: 'Enter your password',
+                            hintText: AppStrings.t('patient_id_hint'),
                             filled: true,
                             fillColor: AppColors.slateGrey,
                             border: OutlineInputBorder(
@@ -116,7 +123,7 @@ class _CustomDialogueState extends State<CustomDialogue> {
                             onPressed: widget.onPressediconOk,
                             icon: Icon(
                               widget.iconOk,
-                              color: AppColors.slateGrey,
+                              color: AppColors.cyanAccentDark,
                               size: 48,
                             ),
                           ),
@@ -126,7 +133,7 @@ class _CustomDialogueState extends State<CustomDialogue> {
                             onPressed: widget.onPressediconNo,
                             icon: Icon(
                               widget.iconNo,
-                              color: AppColors.slateGrey,
+                              color: AppColors.red,
                               size: 48,
                             ),
                           ),

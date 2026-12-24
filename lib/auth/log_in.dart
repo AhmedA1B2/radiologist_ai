@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:radiologist_ai/api/crud.dart';
 import 'package:radiologist_ai/api/links.dart';
 import 'package:radiologist_ai/core/theme/app_colors.dart';
+import 'package:radiologist_ai/core/app_strings.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -31,14 +32,14 @@ class _LoginPageState extends State<LoginPage> {
 
     if (username.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter username and password')),
+        SnackBar(content: Text(AppStrings.t('login_missing'))),
       );
       return;
     } else {
       try {
         //
         var response = await _crud.postRequest(linkLogIn, {
-          "user_name": usernameController.text,
+          "user_name": username,
           "pass": passwordController.text,
         });
         //
@@ -49,12 +50,16 @@ class _LoginPageState extends State<LoginPage> {
           ).pushNamedAndRemoveUntil("main_dashboard", (route) => false);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Username or password not found.')),
+            SnackBar(content: Text(AppStrings.t('login_invalid'))),
           );
           return;
         }
       } catch (e) {
-        print("catch error ====> $e");
+        debugPrint('Login failed: $e');
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppStrings.t('login_error'))),
+        );
       }
     }
   }
@@ -62,22 +67,31 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.cyanAccentDark,
+      backgroundColor: AppColors.slateGrey,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(30),
           child: Container(
-            width: 430,
-            padding: const EdgeInsets.all(35),
+            width: 470,
+            padding: const EdgeInsets.fromLTRB(38, 38, 38, 34),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.grey.shade200),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Colors.white, Color(0xFFF5FAFD)],
+              ),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: Colors.white.withOpacity(0.9)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
+                  color: const Color(0xFF06182A).withOpacity(0.24),
+                  blurRadius: 42,
+                  offset: const Offset(0, 20),
+                ),
+                BoxShadow(
+                  color: AppColors.cyanAccent.withOpacity(0.12),
                   blurRadius: 30,
-                  offset: const Offset(0, 12),
+                  offset: const Offset(0, 8),
                 ),
               ],
             ),
@@ -90,21 +104,52 @@ class _LoginPageState extends State<LoginPage> {
                     width: 70,
                     height: 70,
                     decoration: BoxDecoration(
-                      color: AppColors.cyanAccent.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(20),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [AppColors.cyanAccent, AppColors.cyanAccentDark],
+                      ),
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.cyanAccent.withOpacity(0.25),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
                     child: const Icon(
-                      Icons.badge,
-                      size: 38,
-                      color: AppColors.cyanAccent,
+                      Icons.health_and_safety_rounded,
+                      size: 40,
+                      color: Colors.white,
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 22),
 
-                const Text(
-                  'Welcome Back',
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.cyanAccent.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'RADIOLOGIST AI  •  CLINICAL WORKSPACE',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.cyanAccentDark,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 17),
+
+                Text(
+                  AppStrings.t('welcome_back'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 28,
@@ -115,8 +160,8 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 8),
 
-                const Text(
-                  'Sign in to continue to AI Medical Analysis',
+                Text(
+                  AppStrings.t('login_subtitle'),
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 14, color: Colors.grey),
                 ),
@@ -124,8 +169,8 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 35),
 
                 // Username
-                const Text(
-                  'Username',
+                Text(
+                  AppStrings.t('username'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -140,10 +185,10 @@ class _LoginPageState extends State<LoginPage> {
                   controller: usernameController,
                   keyboardType: TextInputType.text,
                   decoration: InputDecoration(
-                    hintText: 'Enter your username',
+                    hintText: AppStrings.t('username_hint'),
                     prefixIcon: const Icon(
                       Icons.person_outline,
-                      color: AppColors.textSecondary,
+                      color: const Color(0xFF8293A6),
                     ),
                     filled: true,
                     fillColor: const Color(0xFFF8FAFC),
@@ -168,8 +213,8 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(height: 20),
 
                 // Password
-                const Text(
-                  'Password',
+                Text(
+                  AppStrings.t('password'),
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -184,10 +229,10 @@ class _LoginPageState extends State<LoginPage> {
                   controller: passwordController,
                   obscureText: obscurePassword,
                   decoration: InputDecoration(
-                    hintText: 'Enter your password',
+                    hintText: AppStrings.t('password_hint'),
                     prefixIcon: const Icon(
                       Icons.lock_outline,
-                      color: AppColors.textSecondary,
+                      color: const Color(0xFF8293A6),
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
@@ -199,7 +244,7 @@ class _LoginPageState extends State<LoginPage> {
                         obscurePassword
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.textSecondary,
+                        color: const Color(0xFF8293A6),
                       ),
                     ),
                     filled: true,
@@ -232,13 +277,14 @@ class _LoginPageState extends State<LoginPage> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.cyanAccent,
                       foregroundColor: Colors.white,
-                      elevation: 0,
+                      elevation: 5,
+                      shadowColor: AppColors.cyanAccent.withOpacity(0.3),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(16),
                       ),
                     ),
-                    child: const Text(
-                      'Sign In',
+                    child: Text(
+                      AppStrings.t('sign_in'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -249,12 +295,12 @@ class _LoginPageState extends State<LoginPage> {
 
                 const SizedBox(height: 25),
 
-                const Text(
-                  'AI Medical Analysis System',
+                Text(
+                  AppStrings.t('system_title'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFF8293A6),
                   ),
                 ),
               ],
