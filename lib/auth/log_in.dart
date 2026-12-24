@@ -188,7 +188,7 @@ class _LoginPageState extends State<LoginPage> {
                     hintText: AppStrings.t('username_hint'),
                     prefixIcon: const Icon(
                       Icons.person_outline,
-                      color: AppColors.textSecondary,
+                      color: const Color(0xFF8293A6),
                     ),
                     filled: true,
                     fillColor: const Color(0xFFF8FAFC),
@@ -232,7 +232,7 @@ class _LoginPageState extends State<LoginPage> {
                     hintText: AppStrings.t('password_hint'),
                     prefixIcon: const Icon(
                       Icons.lock_outline,
-                      color: AppColors.textSecondary,
+                      color: const Color(0xFF8293A6),
                     ),
                     suffixIcon: IconButton(
                       onPressed: () {
@@ -244,7 +244,7 @@ class _LoginPageState extends State<LoginPage> {
                         obscurePassword
                             ? Icons.visibility_off_outlined
                             : Icons.visibility_outlined,
-                        color: AppColors.textSecondary,
+                        color: const Color(0xFF8293A6),
                       ),
                     ),
                     filled: true,
@@ -300,7 +300,7 @@ class _LoginPageState extends State<LoginPage> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
-                    color: AppColors.textSecondary,
+                    color: const Color(0xFF8293A6),
                   ),
                 ),
               ],
