@@ -1184,12 +1184,23 @@ class _MainDashboardState extends State<MainDashboard> {
         height: 350,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: AppColors.slateGrey,
-          border: Border.all(
-            color: AppColors.cyanAccent.withOpacity(0.5),
-            width: 2,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF1B3B55), Color(0xFF10263D)],
           ),
-          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: AppColors.cyanAccent.withOpacity(0.62),
+            width: 1.6,
+          ),
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0C263D).withOpacity(0.18),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
         ),
 
         child: _selectedImage == null
@@ -1241,8 +1252,20 @@ class _MainDashboardState extends State<MainDashboard> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(12),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF183550), Color(0xFF10263D)],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Colors.white.withOpacity(0.09)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF142B43).withOpacity(0.12),
+            blurRadius: 22,
+            offset: const Offset(0, 9),
+          ),
+        ],
       ),
 
       child: Column(
@@ -1320,9 +1343,20 @@ class _MainDashboardState extends State<MainDashboard> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF183550), Color(0xFF10263D)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.17)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF132A42).withOpacity(0.18),
+            blurRadius: 26,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
 
       child: Column(
@@ -1525,12 +1559,12 @@ class _MainDashboardState extends State<MainDashboard> {
                                 const SizedBox(height: 8),
                                 LinearProgressIndicator(
                                   value: result.confidence.clamp(0.0, 1.0),
-                                  backgroundColor: AppColors.navyDark,
+                                  backgroundColor: const Color(0xFF2B435A),
                                   color: index == 0
                                       ? AppColors.cyanAccent
                                       : Colors.white38,
-                                  minHeight: 12,
-                                  borderRadius: BorderRadius.circular(6),
+                                  minHeight: 10,
+                                  borderRadius: BorderRadius.circular(8),
                                 ),
                               ],
                             ],
