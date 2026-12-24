@@ -1247,7 +1247,7 @@ class _MainDashboardState extends State<MainDashboard> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  AppStrings.t('supported_formats'),
+                  'JPG  ·  JPEG  ·  PNG',
                   style: const TextStyle(
                     color: Color(0xFF087F91),
                     fontSize: 9,
@@ -2053,6 +2053,35 @@ class _MainDashboardState extends State<MainDashboard> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+
+
+class _UploadFormatTag extends StatelessWidget {
+  const _UploadFormatTag({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F5F7),
+        borderRadius: BorderRadius.circular(9),
+        border: Border.all(color: const Color(0xFFD5EAED)),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Color(0xFF087F91),
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }
