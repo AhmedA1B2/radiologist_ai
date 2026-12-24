@@ -336,10 +336,7 @@ class _LoginPageState extends State<LoginPage> {
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                SizedBox(
-                                  height: 310,
-                                  child: brandPanel,
-                                ),
+                                brandPanel,
                                 const SizedBox(height: 18),
                                 formPanel,
                               ],
