@@ -6,36 +6,34 @@ class Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'لوحة التحليل الطبي',
-                style: TextStyle(
-                  fontSize: 29,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF142B40),
-                  letterSpacing: -0.4,
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxWidth < 650;
+        final heading = const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'لوحة التحليل الطبي',
+              style: TextStyle(
+                fontSize: 29,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF142B40),
+                letterSpacing: -0.4,
               ),
-              const SizedBox(height: 8),
-              Text(
-                'أدرج صورة الأشعة لبدء مسار التصنيف والتحليل بمساعدة الذكاء الاصطناعي.',
-                style: TextStyle(
-                  fontSize: 14,
-                  height: 1.5,
-                  color: Colors.blueGrey.shade500,
-                ),
+            ),
+            SizedBox(height: 8),
+            Text(
+              'أدرج صورة الأشعة لبدء مسار التصنيف والتحليل بمساعدة الذكاء الاصطناعي.',
+              style: TextStyle(
+                fontSize: 14,
+                height: 1.5,
+                color: Color(0xFF718596),
               ),
-            ],
-          ),
-        ),
-        const SizedBox(width: 16),
-        Container(
+            ),
+          ],
+        );
+
+        final environmentTag = Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: const Color(0xFFE9F8F8),
@@ -45,8 +43,11 @@ class Header extends StatelessWidget {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.health_and_safety_outlined,
-                  color: AppColors.cyanAccentDark, size: 19),
+              Icon(
+                Icons.health_and_safety_outlined,
+                color: AppColors.cyanAccentDark,
+                size: 19,
+              ),
               SizedBox(width: 8),
               Text(
                 'بيئة تحليل محلية',
@@ -58,8 +59,29 @@ class Header extends StatelessWidget {
               ),
             ],
           ),
-        ),
-      ],
+        );
+
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: compact
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    heading,
+                    const SizedBox(height: 13),
+                    environmentTag,
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(child: heading),
+                    const SizedBox(width: 16),
+                    environmentTag,
+                  ],
+                ),
+        );
+      },
     );
   }
 }
