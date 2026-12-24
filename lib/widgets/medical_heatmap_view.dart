@@ -183,9 +183,13 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                                 const SizedBox(height: 12),
                                 Row(
                                   children: [
-                                    Text(AppStrings.t('heatmap_opacity')),
+                                    Text(
+                                      AppStrings.t('heatmap_opacity'),
+                                      style: const TextStyle(color: AppColors.slateGrey, fontSize: 13),
+                                    ),
                                     Expanded(
                                       child: Slider(
+                                        activeColor: AppColors.cyanAccent,
                                         value: _opacity,
                                         min: 0,
                                         max: 1,
@@ -234,8 +238,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                         elevation: 0,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(17),
-                          side: const BorderSide(color: Color(0xFFF2DDAA),
-                          ),
+                          side: const BorderSide(color: Color(0xFFF2DDAA)),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(16),
@@ -253,6 +256,11 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
                       Text(
                         AppStrings.t('heatmap_note'),
                         textAlign: TextAlign.start,
+                        style: const TextStyle(
+                          color: AppColors.slateGrey,
+                          height: 1.6,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -277,11 +285,22 @@ class _InfoValue extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(title, style: Theme.of(context).textTheme.bodySmall),
-        const SizedBox(height: 4),
+        Text(
+          title,
+          style: const TextStyle(
+            color: Color(0xFF718398),
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 5),
         Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: AppColors.slateGrey,
+            fontWeight: FontWeight.w800,
+            fontSize: 14,
+          ),
           textAlign: TextAlign.center,
         ),
       ],
@@ -302,6 +321,7 @@ class _ImageError extends StatelessWidget {
         child: Text(
           AppStrings.t('image_display_failed', params: {'message': message}),
           textAlign: TextAlign.center,
+          style: const TextStyle(color: Color(0xFF718398), fontSize: 12),
         ),
       ),
     );
