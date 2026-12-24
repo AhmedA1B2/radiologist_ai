@@ -88,9 +88,20 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color(0xFFF7FBFE)],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFDCE7F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF193750).withOpacity(0.045),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -435,9 +446,20 @@ class _SettingsPageState extends State<SettingsPage> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF193750), Color(0xFF0F2A43)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.32)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF10263D).withOpacity(0.16),
+            blurRadius: 24,
+            offset: const Offset(0, 9),
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -522,16 +544,20 @@ class _SettingsPageState extends State<SettingsPage> {
     bool warning = false,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Colors.white, Color(0xFFF8FBFD)],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFDCE6EF)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.025),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            color: const Color(0xFF18344D).withOpacity(0.055),
+            blurRadius: 19,
+            offset: const Offset(0, 7),
           ),
         ],
       ),
