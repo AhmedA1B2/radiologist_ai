@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import 'package:radiologist_ai/core/theme/app_colors.dart';
 
 class Header extends StatelessWidget {
@@ -7,20 +6,58 @@ class Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          "لوحة التشخيص الطبي الرئيسية",
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color: Color.fromARGB(255, 0, 0, 0),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'لوحة التحليل الطبي',
+                style: TextStyle(
+                  fontSize: 29,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF142B40),
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'أدرج صورة الأشعة لبدء مسار التصنيف والتحليل بمساعدة الذكاء الاصطناعي.',
+                style: TextStyle(
+                  fontSize: 14,
+                  height: 1.5,
+                  color: Colors.blueGrey.shade500,
+                ),
+              ),
+            ],
           ),
         ),
-        Text(
-          "قم بإدراج صورة الأشعة وسيتكفل الذكاء الاصطناعي بالتوجيه والتشخيص.",
-          style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+        const SizedBox(width: 16),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFE9F8F8),
+            borderRadius: BorderRadius.circular(13),
+            border: Border.all(color: const Color(0xFFC7ECEB)),
+          ),
+          child: const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.health_and_safety_outlined,
+                  color: AppColors.cyanAccentDark, size: 19),
+              SizedBox(width: 8),
+              Text(
+                'بيئة تحليل محلية',
+                style: TextStyle(
+                  color: AppColors.cyanAccentDark,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
