@@ -1,3 +1,4 @@
+
 {
   "version": "0.2.0",
   "configurations": [
@@ -19,6 +20,17 @@
           "ignoreFailures": true
         }
       ]
+    },
+    {
+      "name": "Radiologist AI - Flutter Debug",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "cwd": "${workspaceFolder}",
+      "flutterMode": "debug",
+      "env": {
+        "RADIOLOGIST_AI_PYTHON": "C:\\Users\\MSII\\Desktop\\radiologist_ai\\python_engine_backup\\.venv\\Scripts\\python.exe"
+      }
     }
   ]
 }

@@ -48,3 +48,8 @@ app.*.map.json
 /python_engine/.venv/
 /python_engine/models/*.keras
 /python_engine/models/*.h5
+# Python virtual environments
+.venv/
+venv/
+**/.venv/
+**/venv/
