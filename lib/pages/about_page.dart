@@ -25,6 +25,24 @@ class AboutPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                          decoration: BoxDecoration(
+                            color: AppColors.panelTint,
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: AppColors.cyanAccent.withOpacity(0.2)),
+                          ),
+                          child: Text(
+                            AppStrings.isArabic ? 'نبذة عن النظام' : 'SYSTEM OVERVIEW',
+                            style: const TextStyle(
+                              color: AppColors.cyanAccentDark,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.9,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
                         Text(
                           AppStrings.t('about_title'),
                           style: TextStyle(
@@ -147,87 +165,140 @@ class AboutPage extends StatelessWidget {
   }
 
   Widget _buildHero() {
+    final compact = MediaQuery.of(context).size.width < 900;
+    final icon = Container(
+      width: 78,
+      height: 78,
+      decoration: BoxDecoration(
+        color: AppColors.cyanAccent.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.55)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.cyanAccent.withOpacity(0.13),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: const Icon(Icons.biotech_rounded, color: AppColors.cyanAccent, size: 43),
+    );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'RADIOLOGIST AI',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 25,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 1.2,
+          ),
+        ),
+        const SizedBox(height: 9),
+        Text(
+          AppStrings.t('about_hero_subtitle'),
+          style: const TextStyle(
+            color: Color(0xFFE2E8F0),
+            fontSize: 14,
+            height: 1.7,
+          ),
+        ),
+        const SizedBox(height: 15),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _HeroTag(text: AppStrings.t('research_tag')),
+            const _HeroTag(text: 'Flutter · TensorFlow Lite'),
+            _HeroTag(text: AppStrings.isArabic ? 'تحليل محلي' : 'ON-DEVICE AI'),
+          ],
+        ),
+      ],
+    );
+
+    final metrics = Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.075),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: Colors.white.withOpacity(0.13)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _HeroMetric(
+            value: '12',
+            label: AppStrings.isArabic ? 'فئة طبية' : 'MODEL CATEGORIES',
+            icon: Icons.grid_view_rounded,
+          ),
+          const SizedBox(height: 13),
+          Container(height: 1, color: Colors.white.withOpacity(0.12)),
+          const SizedBox(height: 13),
+          _HeroMetric(
+            value: '04',
+            label: AppStrings.isArabic ? 'مراحل سير العمل' : 'WORKFLOW STAGES',
+            icon: Icons.account_tree_outlined,
+          ),
+        ],
+      ),
+    );
+
     return Container(
-      padding: const EdgeInsets.all(28),
+      padding: const EdgeInsets.all(27),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [AppColors.slateGrey, AppColors.cyanAccentDark],
+          colors: [AppColors.slateGrey, AppColors.navyMid, AppColors.cyanAccentDark],
         ),
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(23),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.22)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.cyanAccentDark.withOpacity(0.15),
-            blurRadius: 22,
-            offset: const Offset(0, 10),
+            color: AppColors.slateGrey.withOpacity(0.14),
+            blurRadius: 25,
+            offset: const Offset(0, 11),
           ),
         ],
       ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final compact = constraints.maxWidth < 600;
-          final icon = Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(
-              color: AppColors.cyanAccent.withOpacity(0.16),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.cyanAccent.withOpacity(0.6)),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -34,
+            top: -65,
+            child: Container(
+              width: 190,
+              height: 190,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withOpacity(0.055), width: 2),
+              ),
             ),
-            child: const Icon(
-              Icons.biotech_rounded,
-              color: AppColors.cyanAccent,
-              size: 42,
-            ),
-          );
-          final content = Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'RADIOLOGIST AI',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 25,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              SizedBox(height: 9),
-              Text(
-                AppStrings.t('about_hero_subtitle'),
-                style: TextStyle(
-                  color: Color(0xFFE2E8F0),
-                  fontSize: 15,
-                  height: 1.6,
-                ),
-              ),
-              SizedBox(height: 15),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  _HeroTag(text: AppStrings.t('research_tag')),
-                  _HeroTag(text: 'Flutter · TensorFlow Lite'),
-                ],
-              ),
-            ],
-          );
-
-          if (compact) {
-            return Column(
+          ),
+          if (compact)
+            Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [icon, const SizedBox(height: 20), content],
-            );
-          }
-          return Row(
-            children: [
-              icon,
-              const SizedBox(width: 22),
-              Expanded(child: content),
-            ],
-          );
-        },
+              children: [
+                icon,
+                const SizedBox(height: 20),
+                content,
+                const SizedBox(height: 20),
+                metrics,
+              ],
+            )
+          else
+            Row(
+              children: [
+                icon,
+                const SizedBox(width: 22),
+                Expanded(child: content),
+                const SizedBox(width: 20),
+                SizedBox(width: 185, child: metrics),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -235,14 +306,34 @@ class AboutPage extends StatelessWidget {
   Widget _buildSectionHeading(String title, IconData icon) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.cyanAccentDark, size: 24),
-        const SizedBox(width: 10),
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.slateGrey,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.cyanAccentDark, AppColors.cyanAccent],
+            ),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: Colors.white, size: 20),
+        ),
+        const SizedBox(width: 11),
+        Expanded(
+          child: Text(
+            title,
+            style: const TextStyle(
+              color: AppColors.slateGrey,
+              fontSize: 19,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ),
+        Container(
+          width: 34,
+          height: 2,
+          decoration: BoxDecoration(
+            color: AppColors.cyanAccent.withOpacity(0.45),
+            borderRadius: BorderRadius.circular(5),
           ),
         ),
       ],
@@ -585,13 +676,13 @@ class AboutPage extends StatelessWidget {
   BoxDecoration _cardDecoration() {
     return BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(17),
-      border: Border.all(color: const Color(0xFFE2E8F0)),
+      borderRadius: BorderRadius.circular(18),
+      border: Border.all(color: AppColors.border),
       boxShadow: [
         BoxShadow(
-          color: Colors.black.withOpacity(0.025),
-          blurRadius: 13,
-          offset: const Offset(0, 5),
+          color: AppColors.slateGrey.withOpacity(0.035),
+          blurRadius: 17,
+          offset: const Offset(0, 6),
         ),
       ],
     );
@@ -616,6 +707,62 @@ class _HeroTag extends StatelessWidget {
         text,
         style: const TextStyle(color: Colors.white, fontSize: 11),
       ),
+    );
+  }
+}
+
+
+class _HeroMetric extends StatelessWidget {
+  const _HeroMetric({
+    required this.value,
+    required this.label,
+    required this.icon,
+  });
+
+  final String value;
+  final String label;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 33,
+          height: 33,
+          decoration: BoxDecoration(
+            color: AppColors.cyanAccent.withOpacity(0.16),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, color: AppColors.cyanAccent, size: 17),
+        ),
+        const SizedBox(width: 9),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Color(0xFFC3D2DF),
+                  fontSize: 8,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.45,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

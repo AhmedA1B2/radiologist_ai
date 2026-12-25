@@ -86,16 +86,31 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildLanguageSelector() {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(17),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.035),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          const Icon(Icons.language_rounded, color: AppColors.cyanAccentDark, size: 28),
-          const SizedBox(width: 14),
+          Container(
+            width: 43,
+            height: 43,
+            decoration: BoxDecoration(
+              color: AppColors.panelTint,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(Icons.language_rounded, color: AppColors.cyanAccentDark, size: 23),
+          ),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,32 +119,36 @@ class _SettingsPageState extends State<SettingsPage> {
                   AppStrings.t('language_title'),
                   style: const TextStyle(
                     color: AppColors.slateGrey,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
                   ),
                 ),
                 const SizedBox(height: 5),
                 Text(
                   AppStrings.t('language_description'),
-                  style: TextStyle(color: Colors.blueGrey.shade500, fontSize: 13),
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 11, height: 1.4),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          DropdownButton<String>(
-            value: AppPreferences.languageCode,
-            onChanged: _saving ? null : _saveLanguage,
-            items: [
-              DropdownMenuItem(
-                value: 'ar',
-                child: Text(AppStrings.t('arabic')),
-              ),
-              DropdownMenuItem(
-                value: 'en',
-                child: Text(AppStrings.t('english')),
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+            decoration: BoxDecoration(
+              color: AppColors.panelSoft,
+              borderRadius: BorderRadius.circular(11),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: DropdownButton<String>(
+              value: AppPreferences.languageCode,
+              underline: const SizedBox.shrink(),
+              borderRadius: BorderRadius.circular(12),
+              onChanged: _saving ? null : _saveLanguage,
+              items: [
+                DropdownMenuItem(value: 'ar', child: Text(AppStrings.t('arabic'))),
+                DropdownMenuItem(value: 'en', child: Text(AppStrings.t('english'))),
+              ],
+            ),
           ),
         ],
       ),
@@ -249,6 +268,23 @@ class _SettingsPageState extends State<SettingsPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.panelTint,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      AppStrings.isArabic ? 'تخصيص النظام' : 'SYSTEM CONFIGURATION',
+                                      style: const TextStyle(
+                                        color: AppColors.cyanAccentDark,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.8,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 9),
                                   Text(
                                     AppStrings.t('settings_title'),
                                     style: TextStyle(
@@ -433,44 +469,71 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildIntroCard() {
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(23),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.slateGrey, AppColors.navyMid],
+        ),
+        borderRadius: BorderRadius.circular(21),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.25)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.12),
+            blurRadius: 21,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: Color(0x2638D9EC),
-            child: Icon(
-              Icons.tune_rounded,
-              color: AppColors.cyanAccent,
-              size: 30,
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: AppColors.cyanAccent.withOpacity(0.15),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
             ),
+            child: const Icon(Icons.tune_rounded, color: AppColors.cyanAccent, size: 29),
           ),
-          SizedBox(width: 18),
+          const SizedBox(width: 18),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   AppStrings.t('settings_intro_title'),
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
                   ),
                 ),
-                SizedBox(height: 7),
+                const SizedBox(height: 7),
                 Text(
                   AppStrings.t('settings_intro_description'),
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    height: 1.6,
-                    fontSize: 14,
-                  ),
+                  style: const TextStyle(color: AppColors.textSecondary, height: 1.6, fontSize: 12),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 7,
+                  children: [
+                    _SettingsTag(
+                      icon: Icons.translate_rounded,
+                      label: AppStrings.isArabic ? 'عربي / English' : 'ARABIC / ENGLISH',
+                    ),
+                    _SettingsTag(
+                      icon: Icons.picture_as_pdf_outlined,
+                      label: AppStrings.isArabic ? 'تخصيص التقارير' : 'REPORT CONTROLS',
+                    ),
+                    _SettingsTag(
+                      icon: Icons.memory_rounded,
+                      label: AppStrings.isArabic ? 'إعدادات النماذج' : 'MODEL OPTIONS',
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -487,8 +550,25 @@ class _SettingsPageState extends State<SettingsPage> {
   }) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.cyanAccentDark, size: 24),
-        const SizedBox(width: 10),
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [AppColors.cyanAccentDark, AppColors.cyanAccent],
+            ),
+            borderRadius: BorderRadius.circular(13),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.cyanAccent.withOpacity(0.16),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: Colors.white, size: 21),
+        ),
+        const SizedBox(width: 13),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -497,17 +577,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 title,
                 style: const TextStyle(
                   color: AppColors.slateGrey,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: TextStyle(color: Colors.blueGrey.shade500, height: 1.4),
+                style: const TextStyle(color: AppColors.textMuted, height: 1.4, fontSize: 11),
               ),
             ],
           ),
+        ),
+        Container(
+          width: 34,
+          height: 1,
+          color: AppColors.cyanAccent.withOpacity(0.45),
         ),
       ],
     );
@@ -521,38 +606,35 @@ class _SettingsPageState extends State<SettingsPage> {
     required ValueChanged<bool>? onChanged,
     bool warning = false,
   }) {
+    final accent = warning ? AppColors.red : AppColors.cyanAccentDark;
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppColors.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.025),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
+            color: AppColors.slateGrey.withOpacity(0.025),
+            blurRadius: 13,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
         children: [
           Container(
-            width: 46,
-            height: 46,
+            width: 44,
+            height: 44,
             decoration: BoxDecoration(
-              color: warning
-                  ? AppColors.red.withOpacity(0.08)
-                  : AppColors.cyanAccent.withOpacity(0.12),
+              color: accent.withOpacity(0.08),
               borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: accent.withOpacity(0.13)),
             ),
-            child: Icon(
-              icon,
-              color: warning ? AppColors.red : AppColors.cyanAccentDark,
-              size: 24,
-            ),
+            child: Icon(icon, color: accent, size: 22),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 15),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,27 +643,30 @@ class _SettingsPageState extends State<SettingsPage> {
                   title,
                   style: const TextStyle(
                     color: AppColors.slateGrey,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 5),
                 Text(
                   description,
-                  style: TextStyle(
-                    color: Colors.blueGrey.shade500,
-                    fontSize: 13,
-                    height: 1.5,
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 11,
+                    height: 1.55,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          Switch.adaptive(
-            value: value,
-            activeColor: AppColors.cyanAccent,
-            onChanged: onChanged,
+          Transform.scale(
+            scale: 0.92,
+            child: Switch.adaptive(
+              value: value,
+              activeColor: AppColors.cyanAccentDark,
+              onChanged: onChanged,
+            ),
           ),
         ],
       ),
@@ -593,22 +678,64 @@ class _SettingsPageState extends State<SettingsPage> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFBEB),
-        borderRadius: BorderRadius.circular(15),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFFDE68A)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_outline_rounded, color: Color(0xFFB45309), size: 24),
-          SizedBox(width: 12),
+          Container(
+            width: 35,
+            height: 35,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF1C2),
+              borderRadius: BorderRadius.circular(11),
+            ),
+            child: const Icon(Icons.info_outline_rounded, color: Color(0xFFB45309), size: 21),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               AppStrings.t('settings_notice'),
-              style: TextStyle(
+              style: const TextStyle(
                 color: Color(0xFF92400E),
-                fontSize: 13,
+                fontSize: 12,
                 height: 1.7,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SettingsTag extends StatelessWidget {
+  const _SettingsTag({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: AppColors.cyanAccent, size: 12),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 9,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

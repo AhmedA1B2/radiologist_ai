@@ -316,23 +316,99 @@ class _ViewDashboardState extends State<ViewDashboard> {
   // =========================================================
 
   Widget _buildHeader() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text(
-          AppStrings.t('records_title'),
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 34,
-            fontWeight: FontWeight.bold,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+                decoration: BoxDecoration(
+                  color: AppColors.panelTint,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: AppColors.cyanAccent.withOpacity(0.22)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.folder_special_outlined, size: 15, color: AppColors.cyanAccentDark),
+                    const SizedBox(width: 7),
+                    Text(
+                      AppStrings.isArabic ? 'إدارة السجلات الطبية' : 'CLINICAL RECORD MANAGEMENT',
+                      style: const TextStyle(
+                        color: AppColors.cyanAccentDark,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.9,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                AppStrings.t('records_title'),
+                style: const TextStyle(
+                  color: AppColors.slateGrey,
+                  fontSize: 31,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.6,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                AppStrings.t('records_subtitle'),
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 14, height: 1.5),
+              ),
+            ],
           ),
         ),
-
-        const SizedBox(height: 8),
-
-        Text(
-          AppStrings.t('records_subtitle'),
-          style: TextStyle(color: Colors.blueGrey.shade300, fontSize: 16),
+        const SizedBox(width: 16),
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.slateGrey.withOpacity(0.035),
+                blurRadius: 16,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.isArabic ? 'السجلات المعروضة' : 'VISIBLE RECORDS',
+                style: const TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Row(
+                children: [
+                  const Icon(Icons.folder_copy_outlined, color: AppColors.cyanAccentDark, size: 19),
+                  const SizedBox(width: 7),
+                  Text(
+                    '${_filteredRecords.length}',
+                    style: const TextStyle(
+                      color: AppColors.slateGrey,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 20,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -343,73 +419,79 @@ class _ViewDashboardState extends State<ViewDashboard> {
   // =========================================================
 
   Widget _buildTopSection() {
-    return Row(
-      children: [
-        Expanded(
-          child: Container(
-            height: 62,
-            decoration: BoxDecoration(
-              color: AppColors.slateGrey,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: TextField(
-              controller: _searchController,
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-              decoration: InputDecoration(
-                border: InputBorder.none,
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: AppColors.cyanAccent,
-                  size: 28,
-                ),
-                suffixIcon: _searchText.isNotEmpty
-                    ? IconButton(
-                        onPressed: () {
-                          _searchController.clear();
-                        },
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: AppColors.textSecondary,
-                        ),
-                      )
-                    : null,
-                hintText: AppStrings.t('records_search_hint'),
-                hintStyle: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 15,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 18,
-                ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final searchField = Container(
+          height: 58,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(15),
+            border: Border.all(color: AppColors.border),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.slateGrey.withOpacity(0.03),
+                blurRadius: 14,
+                offset: const Offset(0, 4),
               ),
+            ],
+          ),
+          child: TextField(
+            controller: _searchController,
+            style: const TextStyle(color: AppColors.slateGrey, fontSize: 14, fontWeight: FontWeight.w600),
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              prefixIcon: const Icon(Icons.search_rounded, color: AppColors.cyanAccentDark, size: 23),
+              suffixIcon: _searchText.isNotEmpty
+                  ? IconButton(
+                      onPressed: () => _searchController.clear(),
+                      icon: const Icon(Icons.close_rounded, color: AppColors.textMuted),
+                    )
+                  : null,
+              hintText: AppStrings.t('records_search_hint'),
+              hintStyle: const TextStyle(color: Color(0xFF91A1B1), fontSize: 13),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 17, vertical: 18),
             ),
           ),
-        ),
+        );
 
-        const SizedBox(width: 18),
-
-        SizedBox(
-          height: 62,
+        final createButton = SizedBox(
+          height: 58,
           child: ElevatedButton.icon(
             onPressed: _createNewReport,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.cyanAccent,
+              backgroundColor: AppColors.cyanAccentDark,
               foregroundColor: Colors.white,
               elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 25),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 22),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
             ),
-            icon: const Icon(Icons.add_rounded, size: 25),
+            icon: const Icon(Icons.add_rounded, size: 22),
             label: Text(
               AppStrings.t('new_report'),
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
             ),
           ),
-        ),
-      ],
+        );
+
+        if (constraints.maxWidth < 620) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              searchField,
+              const SizedBox(height: 12),
+              createButton,
+            ],
+          );
+        }
+
+        return Row(
+          children: [
+            Expanded(child: searchField),
+            const SizedBox(width: 14),
+            createButton,
+          ],
+        );
+      },
     );
   }
 
@@ -420,41 +502,44 @@ class _ViewDashboardState extends State<ViewDashboard> {
   Widget _buildRecordsHeader() {
     return Row(
       children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AppColors.panelTint,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: const Icon(Icons.view_list_rounded, color: AppColors.cyanAccentDark, size: 19),
+        ),
+        const SizedBox(width: 10),
         Text(
           AppStrings.t('previous_reports'),
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 23,
-            fontWeight: FontWeight.bold,
+          style: const TextStyle(
+            color: AppColors.slateGrey,
+            fontSize: 20,
+            fontWeight: FontWeight.w900,
           ),
         ),
-
-        const SizedBox(width: 12),
-
+        const SizedBox(width: 11),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
-            color: AppColors.cyanAccent,
+            color: AppColors.cyanAccentDark,
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
             '${_filteredRecords.length}',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 13,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800),
           ),
         ),
-
         const Spacer(),
-
         if (_searchText.isNotEmpty)
-          Text(
-            AppStrings.t('search_results_for', params: {'query': _searchText}),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
+          Flexible(
+            child: Text(
+              AppStrings.t('search_results_for', params: {'query': _searchText}),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.textMuted, fontSize: 11),
             ),
           ),
       ],
@@ -488,22 +573,25 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
   Widget _buildRecordCard(DiagnosticRecord record) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 185),
+      constraints: const BoxConstraints(minHeight: 174),
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.white.withOpacity(0.04), width: 1),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(19),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.045),
+            blurRadius: 17,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(15),
         child: Row(
           children: [
-            // الصورة
             _buildImagePreview(record),
-
-            const SizedBox(width: 20),
-
-            // المعلومات
+            const SizedBox(width: 19),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -511,44 +599,55 @@ class _ViewDashboardState extends State<ViewDashboard> {
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.cyanAccent.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(8),
+                          color: AppColors.panelTint,
+                          borderRadius: BorderRadius.circular(9),
+                          border: Border.all(color: AppColors.cyanAccent.withOpacity(0.2)),
                         ),
                         child: Text(
                           AppStrings.t('diagnosis_number', params: {'id': record.diagnosisId}),
                           style: const TextStyle(
-                            color: AppColors.cyanAccent,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
+                            color: AppColors.cyanAccentDark,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 11,
                           ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF7F1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.verified_rounded, color: AppColors.green, size: 12),
+                            const SizedBox(width: 4),
+                            Text(
+                              AppStrings.isArabic ? 'محفوظ' : 'ARCHIVED',
+                              style: const TextStyle(color: AppColors.green, fontSize: 9, fontWeight: FontWeight.w800),
+                            ),
+                          ],
                         ),
                       ),
                     ],
                   ),
-
-                  const SizedBox(height: 15),
-
+                  const SizedBox(height: 13),
                   _buildInfoRow(
                     icon: Icons.badge_outlined,
                     title: AppStrings.t('patient_id'),
                     value: record.patientId.toString(),
                   ),
-
-                  const SizedBox(height: 10),
-
+                  const SizedBox(height: 9),
                   _buildInfoRow(
-                    icon: Icons.calendar_today_outlined,
+                    icon: Icons.calendar_month_outlined,
                     title: AppStrings.t('diagnosis_date'),
                     value: record.date,
                   ),
-
-                  const SizedBox(height: 10),
-
+                  const SizedBox(height: 9),
                   _buildInfoRow(
                     icon: Icons.picture_as_pdf_outlined,
                     title: AppStrings.t('report_file'),
@@ -557,10 +656,9 @@ class _ViewDashboardState extends State<ViewDashboard> {
                 ],
               ),
             ),
-
-            const SizedBox(width: 20),
-
-            // Actions
+            const SizedBox(width: 18),
+            Container(width: 1, height: 112, color: AppColors.border),
+            const SizedBox(width: 16),
             _buildActions(record),
           ],
         ),
@@ -574,40 +672,61 @@ class _ViewDashboardState extends State<ViewDashboard> {
 
   Widget _buildImagePreview(DiagnosticRecord record) {
     return Container(
-      width: 185,
-      height: 150,
+      width: 172,
+      height: 142,
       decoration: BoxDecoration(
-        color: AppColors.navyDark,
+        color: const Color(0xFF0D1D2D),
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.35)),
+        border: Border.all(color: AppColors.cyanAccent.withOpacity(0.32)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.10),
+            blurRadius: 13,
+            offset: const Offset(0, 5),
+          ),
+        ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: Image.network(
-          record.image,
-          fit: BoxFit.cover,
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) {
-              return child;
-            }
-
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.cyanAccent),
-            );
-          },
-          errorBuilder: (context, error, stackTrace) {
-            return const Center(
-              child: Icon(
-                Icons.image_not_supported_outlined,
-                color: AppColors.textSecondary,
-                size: 42,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              record.image,
+              fit: BoxFit.cover,
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return const Center(
+                  child: CircularProgressIndicator(color: AppColors.cyanAccent, strokeWidth: 2),
+                );
+              },
+              errorBuilder: (context, error, stackTrace) {
+                return const Center(
+                  child: Icon(Icons.image_not_supported_outlined, color: AppColors.textSecondary, size: 39),
+                );
+              },
+            ),
+            Positioned(
+              left: 8,
+              bottom: 8,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                decoration: BoxDecoration(
+                  color: Colors.black.withOpacity(0.58),
+                  borderRadius: BorderRadius.circular(7),
+                ),
+                child: const Text(
+                  'X-RAY IMAGE',
+                  style: TextStyle(color: Colors.white, fontSize: 8, fontWeight: FontWeight.w800, letterSpacing: 0.6),
+                ),
               ),
-            );
-          },
+            ),
+          ],
         ),
       ),
     );
   }
+
   // =========================================================
   // INFO ROW
   // =========================================================
@@ -619,26 +738,30 @@ class _ViewDashboardState extends State<ViewDashboard> {
   }) {
     return Row(
       children: [
-        Icon(icon, color: AppColors.cyanAccent, size: 20),
-
-        const SizedBox(width: 9),
-
+        Container(
+          width: 25,
+          height: 25,
+          decoration: BoxDecoration(
+            color: AppColors.panelTint,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: AppColors.cyanAccentDark, size: 14),
+        ),
+        const SizedBox(width: 8),
         Text(
           '$title:',
-          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14),
+          style: const TextStyle(color: AppColors.textMuted, fontSize: 11, fontWeight: FontWeight.w600),
         ),
-
-        const SizedBox(width: 8),
-
+        const SizedBox(width: 7),
         Expanded(
           child: Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              fontWeight: FontWeight.w500,
+              color: AppColors.slateGrey,
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ),
@@ -655,45 +778,35 @@ class _ViewDashboardState extends State<ViewDashboard> {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SizedBox(
-          width: 155,
-          height: 48,
+          width: 142,
+          height: 43,
           child: ElevatedButton.icon(
             onPressed: () => _openPdf(record),
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.cyanAccent,
+              backgroundColor: AppColors.cyanAccentDark,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
             ),
-            icon: const Icon(Icons.picture_as_pdf_outlined, size: 21),
-            label: Text(
-              AppStrings.t('open_report'),
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            icon: const Icon(Icons.picture_as_pdf_outlined, size: 18),
+            label: Text(AppStrings.t('open_report'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11)),
           ),
         ),
-
-        const SizedBox(height: 10),
-
+        const SizedBox(height: 9),
         SizedBox(
-          width: 155,
-          height: 48,
+          width: 142,
+          height: 43,
           child: OutlinedButton.icon(
             onPressed: () => _deleteRecord(record),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.red,
-              side: BorderSide(color: AppColors.red.withOpacity(0.6)),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              side: BorderSide(color: AppColors.red.withOpacity(0.35)),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
             ),
-            icon: const Icon(Icons.delete_outline_rounded, size: 21),
-            label: Text(
-              AppStrings.t('delete_report'),
-              style: TextStyle(fontWeight: FontWeight.bold),
-            ),
+            icon: const Icon(Icons.delete_outline_rounded, size: 18),
+            label: Text(AppStrings.t('delete_report'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11)),
           ),
         ),
       ],
@@ -707,48 +820,61 @@ class _ViewDashboardState extends State<ViewDashboard> {
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
-      height: 330,
+      height: 310,
       decoration: BoxDecoration(
-        color: AppColors.slateGrey,
+        color: Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.035),
+            blurRadius: 17,
+            offset: const Offset(0, 6),
+          ),
+        ],
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          Container(
-            width: 75,
-            height: 75,
-            decoration: BoxDecoration(
-              color: AppColors.cyanAccent.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.folder_open_outlined,
-              color: AppColors.cyanAccent,
-              size: 38,
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
-          Text(
-            AppStrings.t('no_reports'),
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          Positioned(
+            top: -60,
+            right: -35,
+            child: Container(
+              width: 180,
+              height: 180,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.cyanAccent.withOpacity(0.045),
+              ),
             ),
           ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            _searchText.isEmpty
-                ? AppStrings.t('no_reports_yet')
-                : AppStrings.t('no_matching_report'),
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 78,
+                  height: 78,
+                  decoration: BoxDecoration(
+                    color: AppColors.panelTint,
+                    borderRadius: BorderRadius.circular(23),
+                    border: Border.all(color: AppColors.cyanAccent.withOpacity(0.2)),
+                  ),
+                  child: const Icon(Icons.folder_open_rounded, color: AppColors.cyanAccentDark, size: 39),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  AppStrings.t('no_reports'),
+                  style: const TextStyle(color: AppColors.slateGrey, fontSize: 18, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  _searchText.isEmpty
+                      ? AppStrings.t('no_reports_yet')
+                      : AppStrings.t('no_matching_report'),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                ),
+              ],
             ),
           ),
         ],

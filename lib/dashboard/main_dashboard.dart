@@ -882,49 +882,45 @@ class _MainDashboardState extends State<MainDashboard> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.navyDark,
       body: Stack(
         children: [
           Row(
             children: [
-              Sidebar(),
-
+              const Sidebar(),
               Expanded(
                 flex: 7,
                 child: Container(
-                  color: AppColors.navyDark,
-                  padding: const EdgeInsets.all(32),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFFF7FAFD), AppColors.navyDark],
+                    ),
+                  ),
+                  padding: const EdgeInsets.fromLTRB(28, 25, 28, 26),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Header(),
-
-                      const SizedBox(height: 32),
-
+                      const Header(),
+                      const SizedBox(height: 24),
                       Expanded(
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            // منطقة الصورة والتتبع
                             Expanded(
                               flex: 1,
                               child: Column(
                                 children: [
                                   _buildDragDropZone(),
-
-                                  const SizedBox(height: 24),
-
+                                  const SizedBox(height: 18),
                                   _buildProgressTracker(),
-
-                                  const SizedBox(height: 24),
-
+                                  const SizedBox(height: 18),
                                   _buildFeet(),
                                 ],
                               ),
                             ),
-
-                            const SizedBox(width: 32),
-
-                            // منطقة النتائج
+                            const SizedBox(width: 22),
                             Expanded(
                               flex: 1,
                               child: _buildResultsPanel(),
@@ -944,44 +940,27 @@ class _MainDashboardState extends State<MainDashboard> {
             CustomDialogue(
               numController: numController,
               iconOk: Icons.check_circle,
-
               onPressediconOk: () async {
-                // التأكد من وجود صورة
                 if (_selectedImage == null) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppStrings.t('select_image_first'),
-                      ),
-                    ),
+                    SnackBar(content: Text(AppStrings.t('select_image_first'))),
                   );
-
                   return;
                 }
 
-                // التأكد من وجود نتائج تشخيص
                 if (_finalResults == null ||
                     _finalResults!.isEmpty ||
                     _isUnsupportedImage) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        AppStrings.t('no_valid_results'),
-                      ),
-                    ),
+                    SnackBar(content: Text(AppStrings.t('no_valid_results'))),
                   );
-
                   return;
                 }
 
-                // التأكد من وجود رقم المريض
                 if (numController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(AppStrings.t('enter_patient_id')),
-                    ),
+                    SnackBar(content: Text(AppStrings.t('enter_patient_id'))),
                   );
-
                   return;
                 }
 
@@ -990,19 +969,11 @@ class _MainDashboardState extends State<MainDashboard> {
                     showCustomDialogue = false;
                   });
 
-                  // 1. إنشاء وحفظ PDF
-                  final String? pdfPath =
-                      await _saveDiagnosticAsPdf();
-
-                  if (pdfPath == null) {
-                    return;
-                  }
-
+                  final String? pdfPath = await _saveDiagnosticAsPdf();
+                  if (pdfPath == null) return;
                   if (!mounted) return;
 
-                  // 2. إرسال PDF وصورة الأشعة إلى السيرفر
                   final success = await SendDiagnosis().addDiagnosi(
-                    // ignore: use_build_context_synchronously
                     context,
                     numController.text.trim(),
                     DateTime.now().toString(),
@@ -1010,29 +981,18 @@ class _MainDashboardState extends State<MainDashboard> {
                     _selectedImage!.path,
                   );
 
-                  // 3. عند نجاح الحفظ
                   if (success && mounted) {
                     setState(() {
                       showCustomDialogue = false;
                       numController.clear();
                     });
-
-                    // ignore: use_build_context_synchronously
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          AppStrings.t('diagnosis_saved'),
-                        ),
-                      ),
+                      SnackBar(content: Text(AppStrings.t('diagnosis_saved'))),
                     );
                   }
                 } catch (e) {
-                  // ignore: avoid_print
-                  print("Save diagnosis error: $e");
-
+                  debugPrint("Save diagnosis error: $e");
                   if (!mounted) return;
-
-                  // ignore: use_build_context_synchronously
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
@@ -1042,15 +1002,12 @@ class _MainDashboardState extends State<MainDashboard> {
                   );
                 }
               },
-
               iconNo: Icons.cancel_sharp,
-
               onPressediconNo: () {
                 setState(() {
                   showCustomDialogue = false;
                 });
               },
-
               text: AppStrings.t('patient_id_prompt'),
             ),
         ],
@@ -1098,64 +1055,125 @@ class _MainDashboardState extends State<MainDashboard> {
     return Expanded(
       flex: 2,
       child: Container(
-        padding: const EdgeInsets.all(12),
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(15, 13, 15, 14),
         decoration: BoxDecoration(
-          color: AppColors.slateGrey,
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.slateGrey.withOpacity(0.035),
+              blurRadius: 15,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
-        child: SingleChildScrollView(
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: List.generate(sectionstext.length, (index) {
-              final bool isSelected =
-                  _routerResult != null &&
-                  _routerResult!.label.toLowerCase() ==
-                      sectionstext[index].toLowerCase();
-
-              return Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 6,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 31,
+                  height: 31,
+                  decoration: BoxDecoration(
+                    color: AppColors.panelTint,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.hub_outlined, color: AppColors.cyanAccentDark, size: 18),
                 ),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? AppColors.cyanAccent
-                      : Colors.white,
-                  borderRadius: BorderRadius.circular(8),
+                const SizedBox(width: 9),
+                Expanded(
+                  child: Text(
+                    AppStrings.isArabic ? 'النماذج التخصصية المتاحة' : 'SPECIALIST MODEL LIBRARY',
+                    style: const TextStyle(
+                      color: AppColors.slateGrey,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.55,
+                    ),
+                  ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: AppColors.panelSoft,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Text(
+                    '${sectionstext.length.toString().padLeft(2, '0')} MODELS',
+                    style: const TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 9,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 11),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Wrap(
                   spacing: 8,
-                  children: [
-                    Text(
-                      "${index + 1}",
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
+                  runSpacing: 8,
+                  children: List.generate(sectionstext.length, (index) {
+                    final bool isSelected =
+                        _routerResult != null &&
+                        _routerResult!.label.toLowerCase() ==
+                            sectionstext[index].toLowerCase();
 
-                    SizedBox(
-                      width: 30,
-                      height: 30,
-                      child: Image.asset(
-                        sectionsimg[index],
-                        fit: BoxFit.contain,
+                    return Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: isSelected ? AppColors.panelTint : AppColors.panelSoft,
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(
+                          color: isSelected ? AppColors.cyanAccent.withOpacity(0.6) : AppColors.border,
+                          width: isSelected ? 1.4 : 1,
+                        ),
                       ),
-                    ),
-
-                    Text(
-                      AppStrings.modelLabel(sectionstext[index]),
-                      style: const TextStyle(
-                        color: Colors.black,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${(index + 1).toString().padLeft(2, '0')}',
+                            style: TextStyle(
+                              color: isSelected ? AppColors.cyanAccentDark : AppColors.textMuted,
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                          SizedBox(
+                            width: 25,
+                            height: 25,
+                            child: Image.asset(sectionsimg[index], fit: BoxFit.contain),
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            AppStrings.modelLabel(sectionstext[index]),
+                            style: TextStyle(
+                              color: AppColors.slateGrey,
+                              fontSize: 11,
+                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                            ),
+                          ),
+                          if (isSelected) ...[
+                            const SizedBox(width: 5),
+                            const Icon(Icons.check_circle_rounded, color: AppColors.cyanAccentDark, size: 13),
+                          ],
+                        ],
                       ),
-                    ),
-                  ],
+                    );
+                  }),
                 ),
-              );
-            }),
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1173,56 +1191,203 @@ class _MainDashboardState extends State<MainDashboard> {
 
     return GestureDetector(
       onTap: isProcessing ? null : _pickAndProcessImage,
-
       child: Container(
-        height: 350,
+        height: 315,
         width: double.infinity,
         decoration: BoxDecoration(
-          color: AppColors.slateGrey,
-          border: Border.all(
-            color: AppColors.cyanAccent.withOpacity(0.5),
-            width: 2,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Colors.white, Color(0xFFF0F8FB)],
           ),
-          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isProcessing ? AppColors.amber : AppColors.cyanAccent.withOpacity(0.55),
+            width: 1.5,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.slateGrey.withOpacity(0.045),
+              blurRadius: 18,
+              offset: const Offset(0, 7),
+            ),
+          ],
         ),
-
-        child: _selectedImage == null
-            ? Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.cloud_upload_outlined,
-                    size: 80,
-                    color: AppColors.textSecondary,
-                  ),
-
-                  SizedBox(height: 16),
-
-                  Text(
-                    AppStrings.t('choose_xray'),
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(19),
+          child: _selectedImage == null
+              ? Stack(
+                  children: [
+                    Positioned(
+                      top: -42,
+                      right: -30,
+                      child: Container(
+                        width: 160,
+                        height: 160,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.cyanAccent.withOpacity(0.045),
+                        ),
+                      ),
                     ),
-                  ),
-
-                  SizedBox(height: 8),
-
-                  Text(
-                    AppStrings.t('supported_formats'),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
+                    Positioned(
+                      bottom: -65,
+                      left: -45,
+                      child: Container(
+                        width: 190,
+                        height: 190,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.cyanAccent.withOpacity(0.04),
+                        ),
+                      ),
                     ),
-                  ),
-                ],
-              )
-            : ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: Image.file(
-                  _selectedImage!,
-                  fit: BoxFit.cover,
+                    Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.input_rounded, size: 16, color: AppColors.cyanAccentDark),
+                              const SizedBox(width: 7),
+                              Text(
+                                AppStrings.isArabic ? 'مصدر بيانات الأشعة' : 'IMAGING INPUT SOURCE',
+                                style: const TextStyle(
+                                  color: AppColors.cyanAccentDark,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1,
+                                ),
+                              ),
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.85),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: AppColors.border),
+                                ),
+                                child: Text(
+                                  isProcessing
+                                      ? (AppStrings.isArabic ? 'قيد المعالجة' : 'PROCESSING')
+                                      : (AppStrings.isArabic ? 'جاهز للاستيراد' : 'READY TO IMPORT'),
+                                  style: const TextStyle(
+                                    color: AppColors.textMuted,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const Spacer(),
+                          Container(
+                            width: 78,
+                            height: 78,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [AppColors.cyanAccentDark, AppColors.cyanAccent],
+                              ),
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.cyanAccent.withOpacity(0.22),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(Icons.cloud_upload_rounded, size: 40, color: Colors.white),
+                          ),
+                          const SizedBox(height: 18),
+                          Text(
+                            AppStrings.t('choose_xray'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: AppColors.slateGrey,
+                              fontSize: 19,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            AppStrings.t('supported_formats'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.textMuted, fontSize: 12),
+                          ),
+                          const Spacer(),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.touch_app_rounded, size: 15, color: AppColors.cyanAccentDark),
+                              const SizedBox(width: 6),
+                              Text(
+                                AppStrings.isArabic ? 'انقر لاختيار صورة من جهازك' : 'CLICK TO SELECT AN IMAGE',
+                                style: const TextStyle(
+                                  color: AppColors.cyanAccentDark,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.45,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                )
+              : Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.file(_selectedImage!, fit: BoxFit.cover),
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.fromLTRB(17, 28, 17, 15),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Colors.black.withOpacity(0.78)],
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.check_circle_rounded, color: Color(0xFF7DE2C1), size: 19),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                _selectedImage!.path.split(Platform.pathSeparator).last,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              AppStrings.isArabic ? 'تم التحميل' : 'IMAGE LOADED',
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -1232,45 +1397,129 @@ class _MainDashboardState extends State<MainDashboard> {
   // ============================================================
 
   Widget _buildProgressTracker() {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    final progress = _getProgressBarValue();
+    final progressColor = _isUnsupportedImage ? AppColors.amber : AppColors.cyanAccentDark;
+    final stages = AppStrings.isArabic
+        ? ['تحديد النوع', 'تحميل النموذج', 'التحليل']
+        : ['ROUTING', 'SPECIALIST', 'ANALYSIS'];
 
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(17, 14, 17, 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.035),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            AppStrings.t('analysis_status'),
-            style: TextStyle(
-              fontWeight: FontWeight.bold,
-              color: AppColors.textPrimary,
-            ),
+          Row(
+            children: [
+              Container(
+                width: 31,
+                height: 31,
+                decoration: BoxDecoration(
+                  color: AppColors.panelTint,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: const Icon(Icons.account_tree_outlined, color: AppColors.cyanAccentDark, size: 18),
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Text(
+                  AppStrings.t('analysis_status'),
+                  style: const TextStyle(
+                    color: AppColors.slateGrey,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(
+                  color: progressColor.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  '${(progress * 100).round()}%',
+                  style: TextStyle(color: progressColor, fontSize: 10, fontWeight: FontWeight.w800),
+                ),
+              ),
+            ],
           ),
-
-          const SizedBox(height: 12),
-
+          const SizedBox(height: 10),
           Text(
             _statusMessage,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              color: _isUnsupportedImage
-                  ? Colors.orangeAccent
-                  : AppColors.cyanAccent,
+              color: _isUnsupportedImage ? const Color(0xFFB7791F) : AppColors.textMuted,
+              fontSize: 11,
+              height: 1.45,
+              fontWeight: FontWeight.w600,
             ),
           ),
-
-          const SizedBox(height: 16),
-
-          LinearProgressIndicator(
-            value: _getProgressBarValue(),
-            backgroundColor: AppColors.navyDark,
-            color: _isUnsupportedImage
-                ? Colors.orangeAccent
-                : AppColors.cyanAccent,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
+          const SizedBox(height: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: AppColors.panelTint,
+              color: progressColor,
+              minHeight: 8,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: List.generate(stages.length, (index) {
+              final reached = progress >= (index + 1) / stages.length ||
+                  _currentStep == ProcessStep.complete;
+              return Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: reached ? progressColor : AppColors.panelSoft,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: reached ? progressColor : AppColors.border,
+                        ),
+                      ),
+                      child: Icon(
+                        reached ? Icons.check_rounded : Icons.circle,
+                        size: reached ? 12 : 5,
+                        color: reached ? Colors.white : AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: Text(
+                        stages[index],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: reached ? AppColors.slateGrey : AppColors.textMuted,
+                          fontSize: 8,
+                          fontWeight: reached ? FontWeight.w800 : FontWeight.w600,
+                          letterSpacing: 0.25,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ),
         ],
       ),
@@ -1311,220 +1560,293 @@ class _MainDashboardState extends State<MainDashboard> {
   }
 
   Widget _buildResultsPanelContent() {
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: AppColors.slateGrey,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white10),
-      ),
+    final isComplete = _currentStep == ProcessStep.complete;
+    final hasResults = _finalResults != null;
+    final canShowGradCam =
+        _aiService.currentSpecialistName != null &&
+        _routerResult?.label.trim().toLowerCase() != 'other' &&
+        _finalResults != null &&
+        _finalResults!.isNotEmpty &&
+        isComplete;
+    final canSaveReport =
+        _finalResults != null &&
+        _finalResults!.isNotEmpty &&
+        isComplete &&
+        !_isUnsupportedImage;
 
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.slateGrey.withOpacity(0.045),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.analytics_outlined,
-                color: AppColors.cyanAccent,
-              ),
-
-              SizedBox(width: 8),
-
-              Text(
-                AppStrings.t('diagnostic_report'),
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ],
-          ),
-
-          const Divider(
-            color: Colors.white24,
-            height: 32,
-          ),
-
-          // الحالة الابتدائية
-          if (_currentStep == ProcessStep.idle)
-            Expanded(
-              child: Center(
-                child: Text(
-                  AppStrings.t('no_results'),
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [AppColors.cyanAccentDark, AppColors.cyanAccent],
                   ),
+                  borderRadius: BorderRadius.circular(12),
                 ),
+                child: const Icon(Icons.analytics_outlined, color: Colors.white, size: 21),
               ),
-            ),
-
-          // حالة الخطأ الحقيقي فقط
-          if (_currentStep == ProcessStep.error)
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  child: SelectableText(
-                    AppStrings.t('analysis_error_details', params: {'details': _statusMessage}),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.redAccent,
-                      fontSize: 13,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-          // حالة الصورة غير المدعومة
-          if (_currentStep == ProcessStep.complete &&
-              _isUnsupportedImage)
-            Expanded(
-              child: Center(
+              const SizedBox(width: 11),
+              Expanded(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.image_not_supported_outlined,
-                      color: Colors.orangeAccent,
-                      size: 75,
-                    ),
-
-                    SizedBox(height: 20),
-
                     Text(
-                      AppStrings.t('unsupported_image'),
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
+                      AppStrings.t('diagnostic_report'),
+                      style: const TextStyle(
+                        color: AppColors.slateGrey,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-
-                    SizedBox(height: 12),
-
+                    const SizedBox(height: 3),
                     Text(
-                      AppStrings.t('unsupported_image_description'),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
+                      AppStrings.isArabic ? 'ملخص مخرجات النماذج' : 'MODEL OUTPUT SUMMARY',
+                      style: const TextStyle(
+                        color: AppColors.textMuted,
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
                       ),
                     ),
                   ],
                 ),
               ),
-            ),
-
-          // نوع الأشعة المكتشف
-          if (_routerResult != null &&
-              !_isUnsupportedImage)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.t('detected_image_type'),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: isComplete ? AppColors.green.withOpacity(0.09) : AppColors.panelTint,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: isComplete ? AppColors.green.withOpacity(0.2) : AppColors.border,
+                  ),
+                ),
+                child: Text(
+                  isComplete
+                      ? (AppStrings.isArabic ? 'مكتمل' : 'COMPLETE')
+                      : (AppStrings.isArabic ? 'بانتظار التحليل' : 'AWAITING'),
                   style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14,
+                    color: isComplete ? AppColors.green : AppColors.cyanAccentDark,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.35,
                   ),
                 ),
-
-                const SizedBox(height: 4),
-
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.cyanAccent.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.cyanAccent,
-                    ),
-                  ),
-
-                  child: Text(
-                    AppPreferences.showModelScores
-                        ? "${AppStrings.modelLabel(_routerResult!.label)} "
-                            "(${AppStrings.t('confidence_label')}: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%)"
-                        : AppStrings.modelLabel(_routerResult!.label),
-                    style: const TextStyle(
-                      color: AppColors.cyanAccent,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-
-                const SizedBox(height: 24),
-              ],
+              ),
+            ],
+          ),
+          const Divider(color: AppColors.border, height: 28),
+          if (_currentStep == ProcessStep.idle)
+            Expanded(
+              child: _buildResultsPlaceholder(
+                icon: Icons.monitor_heart_outlined,
+                title: AppStrings.t('no_results'),
+                color: AppColors.textMuted,
+              ),
             ),
-
-          // النتائج التشخيصية
-          if (_finalResults != null)
+          if (_currentStep == ProcessStep.error)
+            Expanded(
+              child: Center(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF4F3),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: AppColors.red.withOpacity(0.18)),
+                  ),
+                  child: SingleChildScrollView(
+                    child: SelectableText(
+                      AppStrings.t('analysis_error_details', params: {'details': _statusMessage}),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFFB42318),
+                        fontSize: 12,
+                        height: 1.6,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (isComplete && _isUnsupportedImage)
+            Expanded(
+              child: _buildResultsPlaceholder(
+                icon: Icons.image_not_supported_outlined,
+                title: AppStrings.t('unsupported_image'),
+                description: AppStrings.t('unsupported_image_description'),
+                color: AppColors.amber,
+              ),
+            ),
+          if (_routerResult != null && !_isUnsupportedImage)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.panelTint,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cyanAccent.withOpacity(0.22)),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(11),
+                    ),
+                    child: const Icon(Icons.center_focus_strong_rounded, color: AppColors.cyanAccentDark),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.t('detected_image_type'),
+                          style: const TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          AppPreferences.showModelScores
+                              ? "${AppStrings.modelLabel(_routerResult!.label)}  ·  ${AppStrings.t('confidence_label')}: ${(_routerResult!.confidence * 100).toStringAsFixed(1)}%"
+                              : AppStrings.modelLabel(_routerResult!.label),
+                          style: const TextStyle(
+                            color: AppColors.slateGrey,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.verified_rounded, color: AppColors.green, size: 19),
+                ],
+              ),
+            ),
+          if (hasResults)
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    AppStrings.t('top_predictions'),
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 14,
-                    ),
+                  const SizedBox(height: 17),
+                  Row(
+                    children: [
+                      Text(
+                        AppStrings.t('top_predictions'),
+                        style: const TextStyle(
+                          color: AppColors.slateGrey,
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        AppStrings.isArabic ? 'ترتيب الاحتمالات' : 'RANKED OUTPUTS',
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.6,
+                        ),
+                      ),
+                    ],
                   ),
-
-                  const SizedBox(height: 16),
-
+                  const SizedBox(height: 11),
                   Expanded(
-                    child: ListView.builder(
+                    child: ListView.separated(
                       itemCount: _finalResults!.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 9),
                       itemBuilder: (context, index) {
                         final result = _finalResults![index];
-
-                        return Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: 16,
+                        return Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: index == 0 ? AppColors.panelTint : AppColors.panelSoft,
+                            borderRadius: BorderRadius.circular(13),
+                            border: Border.all(
+                              color: index == 0
+                                  ? AppColors.cyanAccent.withOpacity(0.27)
+                                  : AppColors.border,
+                            ),
                           ),
-
                           child: Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.start,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text(
-                                    AppStrings.modelLabel(result.label),
-                                    style: const TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontWeight: FontWeight.bold,
+                                  Container(
+                                    width: 25,
+                                    height: 25,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: index == 0 ? AppColors.cyanAccentDark : Colors.white,
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
+                                    child: Text(
+                                      '${index + 1}',
+                                      style: TextStyle(
+                                        color: index == 0 ? Colors.white : AppColors.textMuted,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                      ),
                                     ),
                                   ),
-
+                                  const SizedBox(width: 9),
+                                  Expanded(
+                                    child: Text(
+                                      AppStrings.modelLabel(result.label),
+                                      style: const TextStyle(
+                                        color: AppColors.slateGrey,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
                                   if (AppPreferences.showModelScores)
                                     Text(
                                       "${(result.confidence * 100).toStringAsFixed(1)}%",
-                                      style: const TextStyle(
-                                        color: AppColors.textSecondary,
+                                      style: TextStyle(
+                                        color: index == 0 ? AppColors.cyanAccentDark : AppColors.textMuted,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
                                       ),
                                     ),
                                 ],
                               ),
-
                               if (AppPreferences.showModelScores) ...[
-                                const SizedBox(height: 8),
-                                LinearProgressIndicator(
-                                  value: result.confidence.clamp(0.0, 1.0),
-                                  backgroundColor: AppColors.navyDark,
-                                  color: index == 0
-                                      ? AppColors.cyanAccent
-                                      : Colors.white38,
-                                  minHeight: 12,
-                                  borderRadius: BorderRadius.circular(6),
+                                const SizedBox(height: 9),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: LinearProgressIndicator(
+                                    value: result.confidence.clamp(0.0, 1.0),
+                                    backgroundColor: Colors.white,
+                                    color: index == 0 ? AppColors.cyanAccentDark : const Color(0xFF8CA8BA),
+                                    minHeight: 7,
+                                  ),
                                 ),
                               ],
                             ],
@@ -1536,93 +1858,121 @@ class _MainDashboardState extends State<MainDashboard> {
                 ],
               ),
             )
-
-          // مؤشر التحميل
           else if (_currentStep != ProcessStep.idle &&
               _currentStep != ProcessStep.error &&
               !_isUnsupportedImage &&
               _currentStep != ProcessStep.complete)
-            Expanded(
+            const Expanded(
               child: Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.cyanAccent,
-                ),
+                child: CircularProgressIndicator(color: AppColors.cyanAccentDark),
               ),
             ),
-
-
-          // Grad-CAM is available for a completed supported specialist diagnosis.
-          if (_aiService.currentSpecialistName != null &&
-              _routerResult?.label.trim().toLowerCase() != 'other' &&
-              _finalResults != null &&
-              _finalResults!.isNotEmpty &&
-              _currentStep == ProcessStep.complete) ...[
-            const Divider(color: Colors.white24, height: 24),
+          if (canShowGradCam) ...[
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _isGeneratingGradCam || _lastInputTensor == null
-                    ? null
-                    : _showGradCam,
+              height: 46,
+              child: OutlinedButton.icon(
+                onPressed: _isGeneratingGradCam || _lastInputTensor == null ? null : _showGradCam,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.cyanAccentDark,
+                  side: BorderSide(color: AppColors.cyanAccent.withOpacity(0.5)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
                 icon: _isGeneratingGradCam
                     ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
+                        width: 17,
+                        height: 17,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.cyanAccentDark),
                       )
-                    : const Icon(Icons.local_fire_department_outlined),
+                    : const Icon(Icons.center_focus_strong_rounded, size: 19),
                 label: Text(
                   _isGeneratingGradCam
                       ? AppStrings.t('generating_gradcam')
                       : AppStrings.t('show_gradcam'),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
                 ),
               ),
             ),
             if (_gradCamError != null) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 7),
               SelectableText(
                 _gradCamError!,
-                style: const TextStyle(
-                  color: Colors.orangeAccent,
-                  fontSize: 11,
-                ),
+                style: const TextStyle(color: Color(0xFFB7791F), fontSize: 10),
               ),
             ],
           ],
-
-          // زر الطباعة: يظهر فقط عند وجود نتائج فعلية
-          if (_finalResults != null &&
-              _finalResults!.isNotEmpty &&
-              _currentStep == ProcessStep.complete &&
-              !_isUnsupportedImage) ...[
-            const Divider(
-              color: Colors.white24,
-              height: 32,
-            ),
-
-            Center(
-              child: TextButton(
+          if (canSaveReport) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: FilledButton.icon(
                 onPressed: () {
                   setState(() {
                     showCustomDialogue = true;
                   });
                 },
-
-                child: Text(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.slateGrey,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                ),
+                icon: const Icon(Icons.picture_as_pdf_outlined, size: 19),
+                label: Text(
                   AppStrings.t('save_pdf'),
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 28,
-                  ),
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                 ),
               ),
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Widget _buildResultsPlaceholder({
+    required IconData icon,
+    required String title,
+    String? description,
+    required Color color,
+  }) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 76,
+              height: 76,
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.09),
+                borderRadius: BorderRadius.circular(23),
+                border: Border.all(color: color.withOpacity(0.18)),
+              ),
+              child: Icon(icon, color: color, size: 38),
+            ),
+            const SizedBox(height: 17),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.slateGrey,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            if (description != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.6),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
