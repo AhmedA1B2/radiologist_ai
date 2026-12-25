@@ -5,6 +5,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 import 'package:radiologist_ai/ai_processing/diagnostic_result.dart';
+import 'package:radiologist_ai/ai_processing/clinical_symptom_info.dart';
 import 'package:radiologist_ai/ai_processing/explainability_service.dart';
 import 'package:radiologist_ai/widgets/medical_heatmap_view.dart';
 import 'package:radiologist_ai/ai_processing/image_pre_processor.dart';
@@ -474,6 +475,79 @@ class _MainDashboardState extends State<MainDashboard> {
                 }),
               ],
             ),
+
+            pw.SizedBox(height: 20),
+
+            pw.Text(
+              'POSSIBLE ASSOCIATED SYMPTOMS',
+              style: pw.TextStyle(
+                fontSize: 13,
+                fontWeight: pw.FontWeight.bold,
+                color: PdfColors.cyan800,
+              ),
+            ),
+            pw.SizedBox(height: 7),
+            pw.Text(
+              'The following are general symptoms that may be associated with each model class. They are not symptoms detected from this image, and their presence or absence does not confirm or exclude a diagnosis.',
+              style: const pw.TextStyle(
+                fontSize: 8,
+                color: PdfColors.grey700,
+              ),
+            ),
+            pw.SizedBox(height: 10),
+
+            ..._finalResults!.asMap().entries.map((entry) {
+              final index = entry.key;
+              final result = entry.value;
+              final symptomInfo = ClinicalSymptomInfo.forResult(
+                specialistModelName: _aiService.currentSpecialistName ?? '',
+                label: result.label,
+              );
+
+              return pw.Container(
+                width: double.infinity,
+                margin: const pw.EdgeInsets.only(bottom: 9),
+                padding: const pw.EdgeInsets.all(11),
+                decoration: pw.BoxDecoration(
+                  color: PdfColors.grey100,
+                  border: pw.Border.all(color: PdfColors.grey300),
+                  borderRadius: pw.BorderRadius.circular(7),
+                ),
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    pw.Text(
+                      '${index + 1}. ${result.label} — ${symptomInfo.titleEn}',
+                      style: pw.TextStyle(
+                        fontSize: 10,
+                        fontWeight: pw.FontWeight.bold,
+                        color: PdfColors.cyan900,
+                      ),
+                    ),
+                    if (symptomInfo.symptomsEn.isNotEmpty) ...[
+                      pw.SizedBox(height: 5),
+                      ...symptomInfo.symptomsEn.map(
+                        (symptom) => pw.Padding(
+                          padding: const pw.EdgeInsets.only(left: 5, top: 2),
+                          child: pw.Text(
+                            '- $symptom',
+                            style: const pw.TextStyle(fontSize: 8.5),
+                          ),
+                        ),
+                      ),
+                    ],
+                    pw.SizedBox(height: 5),
+                    pw.Text(
+                      symptomInfo.noteEn,
+                      style: const pw.TextStyle(
+                        fontSize: 8,
+                        color: PdfColors.grey700,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
 
             pw.SizedBox(height: 25),
 
@@ -1849,6 +1923,14 @@ class _MainDashboardState extends State<MainDashboard> {
                                   ),
                                 ),
                               ],
+                              const SizedBox(height: 9),
+                              _buildClinicalSymptomInfo(
+                                ClinicalSymptomInfo.forResult(
+                                  specialistModelName:
+                                      _aiService.currentSpecialistName ?? '',
+                                  label: result.label,
+                                ),
+                              ),
                             ],
                           ),
                         );
@@ -1926,6 +2008,95 @@ class _MainDashboardState extends State<MainDashboard> {
               ),
             ),
           ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildClinicalSymptomInfo(ClinicalSymptomInfo info) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7FAFC),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.medical_information_outlined,
+                color: AppColors.cyanAccentDark,
+                size: 15,
+              ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  AppStrings.isArabic
+                      ? 'أعراض محتملة مرتبطة بهذه الفئة'
+                      : 'POSSIBLE ASSOCIATED SYMPTOMS',
+                  style: const TextStyle(
+                    color: AppColors.cyanAccentDark,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            info.title,
+            style: const TextStyle(
+              color: AppColors.slateGrey,
+              fontSize: 10,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (info.symptoms.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            ...info.symptoms.map(
+              (symptom) => Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.only(top: 5),
+                      child: Icon(
+                        Icons.circle,
+                        size: 5,
+                        color: AppColors.cyanAccentDark,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        symptom,
+                        style: const TextStyle(
+                          color: AppColors.textMuted,
+                          fontSize: 9,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            info.note,
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 8.5,
+              height: 1.4,
+            ),
+          ),
         ],
       ),
     );
