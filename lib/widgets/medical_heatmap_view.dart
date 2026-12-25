@@ -29,7 +29,7 @@ class _MedicalHeatmapViewState extends State<MedicalHeatmapView> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
-          '\${AppStrings.t('heatmap_title')} — \${AppStrings.modelLabel(result.specialistModelName.replaceAll('_model', ''))} Grad-CAM',
+          AppStrings.t('heatmap_title') + ' — ' + AppStrings.modelLabel(result.specialistModelName.replaceAll('_model', '')) + ' Grad-CAM',
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
         ),
         actions: [

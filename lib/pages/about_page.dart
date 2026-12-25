@@ -60,7 +60,7 @@ class AboutPage extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 26),
-                        _buildHero(),
+                        _buildHero(context),
                         const SizedBox(height: 26),
                         _buildSectionHeading(AppStrings.t('about_intro_heading'), Icons.info_outline),
                         const SizedBox(height: 12),
@@ -164,7 +164,7 @@ class AboutPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHero() {
+  Widget _buildHero(BuildContext context) {
     final compact = MediaQuery.of(context).size.width < 900;
     final icon = Container(
       width: 78,
