@@ -2049,6 +2049,17 @@ class _MainDashboardState extends State<MainDashboard> {
           ),
           const SizedBox(height: 6),
           Text(
+            AppStrings.isArabic
+                ? 'معلومات مرجعية عامة؛ النظام لا يستخرج أعراض المريض من صورة الأشعة.'
+                : 'General reference only; the AI does not detect patient symptoms from the X-ray.',
+            style: const TextStyle(
+              color: AppColors.textMuted,
+              fontSize: 8,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
             info.title,
             style: const TextStyle(
               color: AppColors.slateGrey,
